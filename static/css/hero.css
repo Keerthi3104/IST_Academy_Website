@@ -1,0 +1,559 @@
+/* ==========================================================================
+   Inovate Institute of Technology - Hero & Marquee Stylesheet
+   ========================================================================== */
+
+/* Hero Section Container (Full Viewport svh) */
+.hero-section-wrap {
+  position: relative;
+  min-height: calc(100svh - var(--header-height, 103px));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(circle at 80% 20%, rgba(112, 79, 231, 0.05) 0%, transparent 50%),
+              radial-gradient(circle at 20% 80%, rgba(41, 171, 226, 0.05) 0%, transparent 50%),
+              linear-gradient(180deg, #f7f9fb 0%, #ffffff 100%);
+  overflow: hidden;
+  padding-top: var(--header-offset);
+  padding-bottom: 16px;
+}
+
+/* Background Engineering Grid Canvas */
+.hero-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: auto; /* Allow mouse interaction */
+  opacity: 0.85;
+}
+
+/* Hero Content Grid */
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 48px;
+  align-items: center;
+  flex: 1;
+  padding: 4px 0 16px;
+}
+
+@media (max-width: 1024px) {
+  .hero-inner {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+/* Left Column: Headlines & Actions */
+.hero-copy {
+  max-width: 680px;
+}
+
+.hero-tagline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--primary-border);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(21, 113, 186, 0.08);
+  margin-bottom: 20px;
+  backdrop-filter: blur(8px);
+}
+
+.hero-tagline-badge::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-cyan);
+  box-shadow: 0 0 0 3px rgba(41, 171, 226, 0.25);
+  animation: pulseBeacon 2.4s infinite;
+}
+
+@keyframes pulseBeacon {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0.8; }
+}
+
+.hero-heading {
+  font-size: clamp(2.35rem, 4.4vw, 3.85rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  color: var(--color-ink);
+  margin: 0 0 20px;
+}
+
+.hero-heading .hero-headline-accent {
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline;
+  position: relative;
+  white-space: nowrap;
+}
+
+.hero-intro {
+  font-size: clamp(1.0625rem, 1.25vw, 1.1875rem);
+  line-height: 1.65;
+  color: var(--color-muted);
+  margin-bottom: 24px;
+  max-width: 620px;
+}
+
+/* Rotating word badge */
+.hero-rotating-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  color: var(--color-ink);
+  font-weight: 500;
+  margin-bottom: 28px;
+}
+
+.hero-rotating-word {
+  display: inline-block;
+  color: var(--primary);
+  font-weight: 700;
+  border-bottom: 2px solid var(--color-cyan);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  min-width: 140px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Right Column: Path Finder Card with 3D Tilt */
+.hero-interactive-wrap {
+  position: relative;
+  perspective: 1200px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pathfinder-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(207, 226, 241, 0.9);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px 24px;
+  box-shadow: 0 20px 48px -12px rgba(17, 24, 34, 0.12),
+              0 1px 3px rgba(0, 0, 0, 0.05);
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out, box-shadow 0.2s ease;
+  will-change: transform;
+}
+
+/* Dynamic moving highlight over the card */
+.pathfinder-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 255, 255, 0.7) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 10;
+}
+
+.pathfinder-card:hover .pathfinder-highlight {
+  opacity: 1;
+}
+
+/* Card Header */
+.pathfinder-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.pathfinder-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.pathfinder-hint {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+/* Step Selectors */
+.pathfinder-selectors {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.pathfinder-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+  margin-bottom: 6px;
+  display: block;
+}
+
+.pathfinder-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pathfinder-chip {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: var(--color-ink-light);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.pathfinder-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.pathfinder-chip.is-active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 2px 6px rgba(21, 113, 186, 0.25);
+}
+
+/* Matching Course Result Box */
+.pathfinder-result {
+  background: var(--primary-soft-2);
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-top: 6px;
+  position: relative;
+  overflow: hidden;
+  min-height: 148px;
+}
+
+.pathfinder-result-inner {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.pathfinder-result-inner.is-animating {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.pathfinder-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.pathfinder-level-tag {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--primary);
+  background: #ffffff;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--primary-border);
+}
+
+.pathfinder-duration {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.pathfinder-course-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  margin: 0 0 8px;
+  line-height: 1.3;
+}
+
+.pathfinder-tools {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.pathfinder-tool-pill {
+  font-size: 0.6875rem;
+  padding: 2px 6px;
+  background: #ffffff;
+  border: 1px solid #d9e3ec;
+  border-radius: 3px;
+  color: #475569;
+}
+
+.pathfinder-cta-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Floating Badges around Card */
+.floating-badge {
+  position: absolute;
+  padding: 6px 12px;
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 5;
+  pointer-events: none;
+  animation: floatDrift 4.5s ease-in-out infinite;
+}
+
+.floating-badge-icon {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.badge-python {
+  top: -16px;
+  left: -20px;
+  animation-delay: 0s;
+}
+.badge-python .floating-badge-icon { background: #3776ab; }
+
+.badge-cloud {
+  top: 45px;
+  right: -24px;
+  animation-delay: 1.2s;
+}
+.badge-cloud .floating-badge-icon { background: #ff9900; }
+
+.badge-react {
+  bottom: 50px;
+  left: -28px;
+  animation-delay: 2.1s;
+}
+.badge-react .floating-badge-icon { background: #61dafb; }
+
+.badge-sql {
+  bottom: -14px;
+  right: 15px;
+  animation-delay: 0.7s;
+}
+.badge-sql .floating-badge-icon { background: #336791; }
+
+@keyframes floatDrift {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(1deg); }
+}
+
+@media (max-width: 768px) {
+  .floating-badge {
+    display: none !important; /* Hide floating badges on tablet & mobile */
+  }
+}
+
+/* Scroll Indicator */
+.hero-scroll-indicator {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-muted-light);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-top: 12px;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.hero-scroll-indicator:hover {
+  color: var(--primary);
+}
+
+.hero-scroll-chevron {
+  width: 20px;
+  height: 20px;
+  animation: bounceDown 1.8s infinite;
+}
+
+@keyframes bounceDown {
+  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(6px); }
+  60% { transform: translateY(3px); }
+}
+
+/* ==========================================================================
+   Infinite Marquee Strip (Technologies & Production Tools)
+   ========================================================================== */
+.marquee-section {
+  position: relative;
+  background: var(--color-dark);
+  padding: 16px 0;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  z-index: 2;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 36s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+.marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding-right: 32px;
+}
+
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #e2e8f0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+
+.marquee-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-cyan);
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ==========================================================================
+   Stats Grid (Strictly 4 Columns on Desktop, 2x2 on Tablet and Mobile)
+   ========================================================================== */
+.stats-ribbon-section {
+  padding: 44px 0;
+  background: var(--color-paper);
+  border-bottom: 1px solid var(--color-line);
+  position: relative;
+  z-index: 2;
+}
+
+.stats-grid-strict {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 992px) {
+  .stats-grid-strict {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+
+.stat-item-card {
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.stat-item-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--primary-border);
+  box-shadow: 0 8px 24px rgba(21, 113, 186, 0.08);
+}
+
+.stat-num-val {
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--primary);
+  margin-bottom: 6px;
+  letter-spacing: -0.03em;
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label-text {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  line-height: 1.35;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .hero-canvas,
+  .floating-badge,
+  .hero-scroll-chevron,
+  .pathfinder-highlight {
+    animation: none !important;
+    transition: none !important;
+  }
+  .marquee-track {
+    animation: none !important;
+  }
+}

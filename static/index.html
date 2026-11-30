@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Inovate Institute of Technology | Software Development, Engineering &amp; Tech Training</title>
+  
+  <!-- SEO & Social Meta (Replaced server-side per route) -->
+  <!-- SEO_TAGS -->
+
+  <!-- Icons -->
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="apple-touch-icon" href="/static/ist-logo.png">
+
+  <!-- Typography: Inter font with native system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/static/css/tokens.css?v=11">
+  <link rel="stylesheet" href="/static/css/base.css?v=11">
+  <link rel="stylesheet" href="/static/css/components.css?v=11">
+  <link rel="stylesheet" href="/static/css/layout.css?v=11">
+  <link rel="stylesheet" href="/static/css/nav.css?v=11">
+  <link rel="stylesheet" href="/static/css/hero.css?v=11">
+  <link rel="stylesheet" href="/static/css/motion.css?v=11">
+</head>
+<body>
+  <!-- Scroll Progress Indicator -->
+  <div id="scrollProgressBar" class="scroll-progress-bar" aria-hidden="true"></div>
+
+  <!-- Top Utility Strip -->
+  <div class="top-utility-bar" id="topUtilityBar" aria-label="Quick Contact and Hours">
+    <div class="container top-utility-inner">
+      <div class="top-utility-left">
+        <!-- Live Open / Closed Badge -->
+        <div class="live-status-badge" id="liveStatusBadge" title="Working hours in India (IST)">
+          <span class="status-dot"></span>
+          <span>Checking hours...</span>
+        </div>
+        <div class="top-utility-divider" aria-hidden="true"></div>
+        <!-- Phone with copy button -->
+        <div class="top-utility-contact">
+          <a href="tel:+917708697677" class="top-utility-link">
+            <svg class="top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span>+91 77086 97677</span>
+          </a>
+          <button type="button" class="btn-copy-tiny" data-copy="+91 77086 97677" aria-label="Copy phone number" title="Copy phone number">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </button>
+        </div>
+        <div class="top-utility-divider" aria-hidden="true"></div>
+        <!-- WhatsApp link -->
+        <div class="top-utility-contact">
+          <a href="https://wa.me/917708697677" target="_blank" rel="noopener noreferrer" class="top-utility-link">
+            <svg class="top-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/></svg>
+            <span>WhatsApp</span>
+          </a>
+        </div>
+        <div class="top-utility-divider" aria-hidden="true"></div>
+        <!-- Email with copy button -->
+        <div class="top-utility-contact">
+          <a href="mailto:ist@inovatesolutiontechnology.in" class="top-utility-link">
+            <svg class="top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            <span>ist@inovatesolutiontechnology.in</span>
+          </a>
+          <button type="button" class="btn-copy-tiny" data-copy="ist@inovatesolutiontechnology.in" aria-label="Copy email address" title="Copy email address">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="top-utility-right">
+        <!-- Social Media Links -->
+        <div class="top-social-links">
+          <a href="https://www.linkedin.com/company/inovate-solution-technology/posts/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.45a1.62 1.62 0 1 0 0 3.24 1.62 1.62 0 0 0 0-3.24Z"/></svg></a>
+          <a href="https://www.instagram.com/inovate_solution_technology/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069ZM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0Zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881Z"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61595754880907" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073Z"/></svg></a>
+          <a href="https://in.pinterest.com/inovatesolutiontechnology/" target="_blank" rel="noopener noreferrer" aria-label="Pinterest"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738.098.119.112.224.083.345-.09.375-.291 1.199-.334 1.373-.056.23-.182.28-.42.169-1.564-.728-2.544-3.007-2.544-4.84 0-3.944 2.868-7.568 8.272-7.568 4.342 0 7.717 3.095 7.717 7.234 0 4.316-2.72 7.791-6.495 7.791-1.268 0-2.46-.66-2.867-1.439l-.78 2.973c-.282 1.082-1.045 2.438-1.558 3.275C9.25 23.834 10.603 24 12.017 24c6.627 0 12-5.373 12-12S18.644 0 12.017 0Z"/></svg></a>
+        </div>
+        <div class="top-utility-divider" aria-hidden="true"></div>
+        <!-- Company Website Link -->
+        <a href="https://www.inovatesolutiontechnology.in/" target="_blank" rel="noopener noreferrer" class="company-site-link">
+          <span>Inovate Solution Technology</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+        </a>
+      </div>
+      <!-- Mobile call button -->
+      <a href="tel:+917708697677" class="mobile-top-call-btn">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span>Call</span>
+      </a>
+    </div>
+  </div>
+
+  <a href="#app" class="skip-link">Skip to main content</a>
+
+  <!-- Custom Cursor (Desktop Only) -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+
+  <!-- Floating Navbar -->
+  <header class="floating-header" id="floatingHeader">
+    <nav class="navbar-pill" aria-label="Main Navigation">
+      <!-- Brand Logo -->
+      <a href="/" class="nav-brand" data-link>
+        <img src="/static/ist-logo.png" alt="Inovate Solution Technology Logo" class="nav-brand-img" width="160" height="34">
+        <div class="nav-brand-text">
+          <span class="nav-brand-title">IST Academy</span>
+          <span class="nav-brand-subtitle">Education Wing</span>
+        </div>
+      </a>
+
+      <!-- Desktop Links with Sliding Active Indicator Pill -->
+      <ul class="nav-menu" id="desktopNavMenu">
+        <!-- Floating Active Indicator Pill -->
+        <span class="nav-active-pill" id="navActivePill" aria-hidden="true"></span>
+
+        <li class="nav-item">
+          <a href="/" class="nav-link" data-link>Home</a>
+        </li>
+
+        <!-- Courses Mega-Menu -->
+        <li class="nav-item has-dropdown has-mega-menu">
+          <a href="/courses" class="nav-link" data-link id="coursesNavLink">
+            <span>Courses</span>
+            <svg class="nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </a>
+          <!-- 3-Column Mega-Menu -->
+          <div class="mega-menu-wide" id="coursesMegaMenu" role="region" aria-label="Courses Mega Menu">
+            <div class="mega-menu-body">
+              <!-- Column 1: Tracks List -->
+              <div class="mega-tracks-col" id="megaTracksCol">
+                <!-- Injected by nav.js -->
+              </div>
+              <!-- Column 2: Courses in Track -->
+              <div class="mega-courses-col" id="megaCoursesCol">
+                <!-- Injected by nav.js -->
+              </div>
+              <!-- Column 3: Live Preview Card -->
+              <div class="mega-preview-col" id="megaPreviewCol">
+                <!-- Injected by nav.js -->
+              </div>
+            </div>
+            <div class="mega-menu-bottom">
+              <span>Looking for multi-month career development?</span>
+              <div class="mega-menu-bottom-links">
+                <a href="/courses" class="mega-bottom-link" data-link>Browse All Courses &rarr;</a>
+                <a href="/courses#programs" class="mega-bottom-link" data-link>Explore Career Programs &rarr;</a>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <!-- Services Dropdown (10 Offerings) -->
+        <li class="nav-item has-dropdown">
+          <a href="/services" class="nav-link" data-link id="servicesNavLink">
+            <span>Services</span>
+            <svg class="nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </a>
+          <div class="nav-dropdown-menu services-dropdown-menu" role="menu">
+            <div class="services-dropdown-grid">
+              <a href="/services/internships" class="dropdown-item" role="menuitem" data-link>
+                <div class="dropdown-item-title">Internships</div>
+                <div class="dropdown-item-desc">Guided engineering sprints with code reviews</div>
+              </a>
+              <a href="/services/technical-training" class="dropdown-item" role="menuitem" data-link>
+                <div class="dropdown-item-title">Technical Training</div>
+                <div class="dropdown-item-desc">Role-specific tech training in modern stacks</div>
+              </a>
+              <a href="/services/subject-takeover" class="dropdown-item" role="menuitem" data-link>
+                <div class="dropdown-item-title">Subject Takeover</div>
+                <div class="dropdown-item-desc">Practising engineers delivering syllabus units</div>
+              </a>
+              <a href="/services/workshops" class="dropdown-item" role="menuitem" data-link>
+                <div class="dropdown-item-title">Workshops &amp; Bootcamps</div>
+                <div class="dropdown-item-desc">Intensive 1-3 day hands-on technical sessions</div>
+              </a>
+              <a href="/services/student-projects" class="dropdown-item" role="menuitem" data-link>
+                <div class="dropdown-item-title">Student Projects</div>
+                <div class="dropdown-item-desc">Architecture and build guidance for capstones</div>
+              </a>
+              <a href="/services/faculty-development" class="dropdown-item" role="menuitem" data-link>
+                <div class="dropdown-item-title">Faculty Development</div>
+                <div class="dropdown-item-desc">FDPs on modern engineering tools &amp; stacks</div>
+              </a>
+              <a href="/services/coding-programs" class="dropdown-item" role="menuitem" data-link>
+                <div class="dropdown-item-title">Coding Programs</div>
+                <div class="dropdown-item-desc">Problem-solving, algorithms and clean code</div>
+              </a>
+              <a href="/services/placement-preparation" class="dropdown-item" role="menuitem" data-link>
+                <div class="dropdown-item-title">Placement Preparation</div>
+                <div class="dropdown-item-desc">Mock coding, architecture rounds and audits</div>
+              </a>
+              <a href="/services/college-collaboration" class="dropdown-item" role="menuitem" data-link>
+                <div class="dropdown-item-title">College Collaboration</div>
+                <div class="dropdown-item-desc">MoUs, lab partnerships and guest lectures</div>
+              </a>
+              <a href="/services/industry-interaction" class="dropdown-item" role="menuitem" data-link>
+                <div class="dropdown-item-title">Industry Interaction</div>
+                <div class="dropdown-item-desc">Tech talks, design reviews and industry panels</div>
+              </a>
+            </div>
+            <div style="border-top: 1px solid var(--color-line); margin: 8px 0 0; padding-top: 8px; text-align: center;">
+              <a href="/services" class="dropdown-item" role="menuitem" data-link style="color: var(--primary); font-weight: 700; align-items: center;">
+                View All Education Services &rarr;
+              </a>
+            </div>
+          </div>
+        </li>
+
+        <!-- Programs Dropdown -->
+        <li class="nav-item has-dropdown">
+          <a href="/courses#programs" class="nav-link" data-link id="programsNavLink">
+            <span>Programs</span>
+            <svg class="nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </a>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="/programs/software-engineer" class="dropdown-item" role="menuitem" data-link>
+              <div class="dropdown-item-title">Software Engineering Track</div>
+              <div class="dropdown-item-desc">Full-stack development, architecture and databases</div>
+            </a>
+            <a href="/programs/data-analyst" class="dropdown-item" role="menuitem" data-link>
+              <div class="dropdown-item-title">Data Analytics Track</div>
+              <div class="dropdown-item-desc">SQL, BI tools, data pipelines and business dashboards</div>
+            </a>
+            <a href="/programs/ai-engineer" class="dropdown-item" role="menuitem" data-link>
+              <div class="dropdown-item-title">AI Engineering Track</div>
+              <div class="dropdown-item-desc">Machine learning, LLMs, and Python production APIs</div>
+            </a>
+            <a href="/programs/ux-designer" class="dropdown-item" role="menuitem" data-link>
+              <div class="dropdown-item-title">UX Design Track</div>
+              <div class="dropdown-item-desc">Figma, user research, wireframing and design systems</div>
+            </a>
+          </div>
+        </li>
+
+        <li class="nav-item">
+          <a href="/why-ist" class="nav-link" data-link>Why IST</a>
+        </li>
+        <li class="nav-item">
+          <a href="/about" class="nav-link" data-link>About</a>
+        </li>
+        <li class="nav-item">
+          <a href="/contact" class="nav-link" data-link>Contact</a>
+        </li>
+
+        <!-- More Dropdown -->
+        <li class="nav-item has-dropdown">
+          <a href="#" class="nav-link" onclick="return false;">
+            <span>More</span>
+            <svg class="nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </a>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="/#software-built-by-ist" class="dropdown-item" role="menuitem" data-link>
+              <div class="dropdown-item-title">Learn on IST Products</div>
+              <div class="dropdown-item-desc">Real software built by our parent company</div>
+            </a>
+            <a href="/faq" class="dropdown-item" role="menuitem" data-link>
+              <div class="dropdown-item-title">Frequently Asked Questions</div>
+              <div class="dropdown-item-desc">Admissions, batches, certificates and campus</div>
+            </a>
+            <a href="/verify-certificate" class="dropdown-item" role="menuitem" data-link>
+              <div class="dropdown-item-title">Verify Certificate</div>
+              <div class="dropdown-item-desc">Authenticity verification for IST credentials</div>
+            </a>
+            <a href="/privacy-policy" class="dropdown-item" role="menuitem" data-link>
+              <div class="dropdown-item-title">Privacy Policy</div>
+            </a>
+            <a href="/terms" class="dropdown-item" role="menuitem" data-link>
+              <div class="dropdown-item-title">Terms &amp; Conditions</div>
+            </a>
+          </div>
+        </li>
+      </ul>
+
+      <!-- Action Buttons (Right Side) -->
+      <div class="nav-actions">
+        <!-- Search Trigger Button -->
+        <button type="button" class="nav-icon-btn" id="navSearchBtn" aria-label="Open search" title="Search courses, services, and FAQs (Ctrl+K)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <span class="nav-tooltip">Search (Ctrl+K)</span>
+        </button>
+
+        <!-- Direct Phone Icon Button -->
+        <a href="tel:+917708697677" class="nav-icon-btn desktop-nav-only" aria-label="Call admissions" title="Call +91 77086 97677">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span class="nav-tooltip">+91 77086 97677</span>
+        </a>
+
+        <!-- Direct WhatsApp Icon Button -->
+        <a href="https://wa.me/917708697677" target="_blank" rel="noopener noreferrer" class="nav-icon-btn desktop-nav-only" aria-label="WhatsApp admissions" title="WhatsApp: 917708697677">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/></svg>
+          <span class="nav-tooltip">WhatsApp: 917708697677</span>
+        </a>
+
+        <!-- Magnetic Enquire Button -->
+        <a href="/contact" class="btn btn-primary btn-pill btn-magnetic nav-cta-btn" id="navEnquireBtn" data-link>
+          Enquire Now
+        </a>
+
+        <!-- Mobile Drawer Toggle Hamburger -->
+        <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileDrawer">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+      </div>
+
+      <!-- Bottom Progress Line -->
+      <div class="navbar-bottom-progress" id="navbarBottomProgress" aria-hidden="true"></div>
+    </nav>
+  </header>
+
+  <!-- Mobile Drawer with Staggered Links and Accordions -->
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <div style="padding: 12px 0 16px; border-bottom: 1px solid var(--color-line); margin-bottom: 12px;">
+      <div class="live-status-badge" id="mobileLiveBadge">
+        <span class="status-dot"></span>
+        <span>Checking hours...</span>
+      </div>
+    </div>
+
+    <ul class="mobile-drawer-links" id="mobileDrawerLinks">
+      <li><a href="/" class="mobile-drawer-link" data-link>Home</a></li>
+
+      <!-- Courses Accordion -->
+      <li>
+        <button type="button" class="drawer-accordion-btn">
+          <span>Courses</span>
+          <svg class="drawer-accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="drawer-accordion-content">
+          <a href="/courses" class="drawer-sublink" data-link><strong>All Modular Courses</strong></a>
+          <a href="/courses/fullstack-web" class="drawer-sublink" data-link>Full Stack Web Development</a>
+          <a href="/courses/python-programming" class="drawer-sublink" data-link>Python Programming &amp; Logic</a>
+          <a href="/courses/react-advanced" class="drawer-sublink" data-link>React &amp; Modern Frontend</a>
+          <a href="/courses/sql-data-analytics" class="drawer-sublink" data-link>SQL &amp; Data Analytics</a>
+          <a href="/courses/cloud-devops" class="drawer-sublink" data-link>Cloud &amp; DevOps Engineering</a>
+          <a href="/courses/cybersecurity-basics" class="drawer-sublink" data-link>Cybersecurity Fundamentals</a>
+          <a href="/courses/ui-ux-design" class="drawer-sublink" data-link>UI/UX Design</a>
+        </div>
+      </li>
+
+      <!-- Services Accordion -->
+      <li>
+        <button type="button" class="drawer-accordion-btn">
+          <span>Services &amp; Offerings</span>
+          <svg class="drawer-accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="drawer-accordion-content">
+          <a href="/services" class="drawer-sublink" data-link><strong>All Education Services</strong></a>
+          <a href="/services/internships" class="drawer-sublink" data-link>Internships</a>
+          <a href="/services/technical-training" class="drawer-sublink" data-link>Technical Training</a>
+          <a href="/services/subject-takeover" class="drawer-sublink" data-link>Subject Takeover</a>
+          <a href="/services/workshops" class="drawer-sublink" data-link>Workshops &amp; Bootcamps</a>
+          <a href="/services/student-projects" class="drawer-sublink" data-link>Student Projects</a>
+          <a href="/services/faculty-development" class="drawer-sublink" data-link>Faculty Development</a>
+          <a href="/services/college-collaboration" class="drawer-sublink" data-link>College Collaboration</a>
+          <a href="/services/placement-preparation" class="drawer-sublink" data-link>Placement Preparation</a>
+        </div>
+      </li>
+
+      <!-- Programs Accordion -->
+      <li>
+        <button type="button" class="drawer-accordion-btn">
+          <span>Career Programs</span>
+          <svg class="drawer-accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="drawer-accordion-content">
+          <a href="/programs/software-engineer" class="drawer-sublink" data-link>Software Engineering Track</a>
+          <a href="/programs/data-analyst" class="drawer-sublink" data-link>Data Analytics Track</a>
+          <a href="/programs/ai-engineer" class="drawer-sublink" data-link>AI Engineering Track</a>
+          <a href="/programs/ux-designer" class="drawer-sublink" data-link>UX Design Track</a>
+        </div>
+      </li>
+
+      <li><a href="/why-ist" class="mobile-drawer-link" data-link>Why IST</a></li>
+      <li><a href="/about" class="mobile-drawer-link" data-link>About Us</a></li>
+      <li><a href="/faq" class="mobile-drawer-link" data-link>FAQs</a></li>
+      <li><a href="/verify-certificate" class="mobile-drawer-link" data-link>Verify Certificate</a></li>
+      <li><a href="/contact" class="mobile-drawer-link" data-link>Contact &amp; Admissions</a></li>
+    </ul>
+
+    <div class="mobile-drawer-footer">
+      <div class="drawer-contact-info">
+        <p><strong>Call:</strong> <a href="tel:+917708697677">+91 77086 97677</a></p>
+        <p><strong>WhatsApp:</strong> <a href="https://wa.me/917708697677">917708697677</a></p>
+        <p><strong>Email:</strong> <a href="mailto:ist@inovatesolutiontechnology.in">ist@inovatesolutiontechnology.in</a></p>
+        <p><strong>Campus:</strong> MK Complex, 2nd Floor, K.Pudur, Madurai</p>
+      </div>
+      <a href="/contact" class="btn btn-primary btn-lg btn-pill" data-link>
+        Book a Campus Visit
+      </a>
+    </div>
+  </div>
+
+  <!-- Global Search Overlay (Ctrl+K and "/") -->
+  <div class="search-overlay" id="searchOverlay" aria-modal="true" role="dialog" aria-hidden="true">
+    <div class="search-modal">
+      <div class="search-input-header">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" class="search-input" id="globalSearchInput" placeholder="Search courses, services, programs, and FAQs..." autocomplete="off">
+        <span class="search-shortcut-tag">ESC</span>
+        <button type="button" id="searchCloseBtn" class="btn-copy-tiny" aria-label="Close search" style="font-size: 1.125rem;">&times;</button>
+      </div>
+      <div id="searchRecentBox"></div>
+      <div class="search-results-box" id="searchResultsBox"></div>
+      <div class="search-footer">
+        <span>Use <strong>&uarr;&darr;</strong> to navigate, <strong>Enter</strong> to open, <strong>Esc</strong> to close</span>
+        <span>Search shortcut: <strong>Ctrl + K</strong> or <strong>/</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Bottom Action Bar on Phones -->
+  <div class="sticky-bottom-bar" id="stickyBottomBar" aria-label="Quick Mobile Actions">
+    <a href="tel:+917708697677" class="sticky-bottom-btn sticky-call-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span>Call</span>
+    </a>
+    <a href="https://wa.me/917708697677" target="_blank" rel="noopener noreferrer" class="sticky-bottom-btn sticky-wa-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/></svg>
+      <span>WhatsApp</span>
+    </a>
+    <a href="/contact" class="sticky-bottom-btn sticky-enquire-btn" data-link>
+      <span>Enquire Now &rarr;</span>
+    </a>
+  </div>
+
+  <!-- Main View Container -->
+  <main id="app" class="main-content" tabindex="-1">
+    <div class="container" style="padding-top: var(--header-offset); text-align: center;">
+      <div class="card" style="max-width: 600px; margin: 40px auto; padding: 40px;">
+        <div class="eyebrow">IST Academy</div>
+        <h2>Loading Academy Experience...</h2>
+        <p>Preparing courses, syllabus modules, and learning tracks.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Global Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Brand Column -->
+        <div class="footer-brand-col">
+          <img src="/static/ist-logo.png" alt="Inovate Solution Technology Logo" class="footer-logo" width="180" height="38">
+          <p class="footer-tagline">
+            Technology for the way you work, build and learn. Practical education wing of Inovate Solution Technology, Madurai.
+          </p>
+          <div class="footer-social-links">
+            <a href="https://www.linkedin.com/company/inovate-solution-technology/posts/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="LinkedIn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.45a1.62 1.62 0 1 0 0 3.24 1.62 1.62 0 0 0 0-3.24Z"/></svg>
+            </a>
+            <a href="https://www.instagram.com/inovate_solution_technology/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Instagram">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069ZM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0Zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881Z"/></svg>
+            </a>
+            <a href="https://www.facebook.com/profile.php?id=61595754880907" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Facebook">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073Z"/></svg>
+            </a>
+            <a href="https://in.pinterest.com/inovatesolutiontechnology/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Pinterest">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738.098.119.112.224.083.345-.09.375-.291 1.199-.334 1.373-.056.23-.182.28-.42.169-1.564-.728-2.544-3.007-2.544-4.84 0-3.944 2.868-7.568 8.272-7.568 4.342 0 7.717 3.095 7.717 7.234 0 4.316-2.72 7.791-6.495 7.791-1.268 0-2.46-.66-2.867-1.439l-.78 2.973c-.282 1.082-1.045 2.438-1.558 3.275C9.25 23.834 10.603 24 12.017 24c6.627 0 12-5.373 12-12S18.644 0 12.017 0Z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Programmes Column -->
+        <div>
+          <h3 class="footer-col-title">Education Offerings</h3>
+          <ul class="footer-nav-list">
+            <li><a href="/courses" class="footer-nav-link" data-link>Modular Tech Courses</a></li>
+            <li><a href="/courses" class="footer-nav-link" data-link>Multi-Month Roadmaps</a></li>
+            <li><a href="/about" class="footer-nav-link" data-link>College Collaboration</a></li>
+            <li><a href="/about" class="footer-nav-link" data-link>Student Projects</a></li>
+            <li><a href="/about" class="footer-nav-link" data-link>Technical Training</a></li>
+            <li><a href="/verify-certificate" class="footer-nav-link" data-link>Verify Certificate</a></li>
+          </ul>
+        </div>
+
+        <!-- Academy Column -->
+        <div>
+          <h3 class="footer-col-title">Academy</h3>
+          <ul class="footer-nav-list">
+            <li><a href="/about" class="footer-nav-link" data-link>About IST Academy</a></li>
+            <li><a href="/about#values" class="footer-nav-link" data-link>Engineering Values</a></li>
+            <li><a href="/about#timeline" class="footer-nav-link" data-link>Milestone Journey</a></li>
+            <li><a href="/about#facilities" class="footer-nav-link" data-link>Campus Facilities</a></li>
+            <li><a href="/contact" class="footer-nav-link" data-link>Campus Location</a></li>
+            <li><a href="https://www.inovatesolutiontechnology.in/" target="_blank" rel="noopener noreferrer" class="footer-nav-link">Main Company Site &rarr;</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact & Hours Column -->
+        <div>
+          <h3 class="footer-col-title">Admissions &amp; Campus</h3>
+          <div class="footer-contact-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            <span>MK Complex, 2nd Floor, Chennai Hot Puffs upstairs, K.Pudur, Madurai, Tamil Nadu 625007</span>
+          </div>
+          <div class="footer-contact-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            <a href="tel:+917708697677" class="footer-nav-link">+91 77086 97677</a>
+          </div>
+          <div class="footer-contact-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            <a href="mailto:ist@inovatesolutiontechnology.in" class="footer-nav-link">ist@inovatesolutiontechnology.in</a>
+          </div>
+          <div class="footer-contact-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>Mon-Sat, 9:00 AM - 6:00 PM</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="footer-bottom">
+        <div>
+          &copy; 2026 Inovate Solution Technology. All rights reserved.
+        </div>
+        <div class="footer-bottom-links">
+          <a href="/privacy-policy" class="footer-nav-link" data-link>Privacy Policy</a>
+          <a href="/terms" class="footer-nav-link" data-link>Terms &amp; Conditions</a>
+          <a href="/admin" class="footer-nav-link staff-link" data-link>Staff Sign In</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- JavaScript ES Modules Entrypoint -->
+  <script type="module" src="/static/js/app.js?v=11"></script>
+</body>
+</html>

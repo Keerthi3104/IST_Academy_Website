@@ -1,0 +1,316 @@
+/* ==========================================================================
+   Inovate Institute of Technology - Motion & Advanced Interactive Styles
+   ========================================================================== */
+
+/* 1. Top Scroll Progress Bar */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--gradient-brand);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  z-index: 1000;
+  pointer-events: none;
+  transition: transform 0.08s linear;
+}
+
+/* 2. Interactive Engineering Section Backgrounds */
+.section-dot-grid {
+  position: relative;
+  background-color: var(--color-paper);
+  background-image: radial-gradient(rgba(21, 113, 186, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.section-blueprint-lines {
+  position: relative;
+  background-color: #ffffff;
+  background-image: 
+    linear-gradient(to right, rgba(223, 229, 235, 0.4) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(223, 229, 235, 0.4) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* 3. Section Dividers that Draw Themselves */
+.section-divider-draw {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  background: var(--color-line);
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.section-divider-draw::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--gradient-brand);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.section-divider-draw.is-revealed::after {
+  transform: scaleX(1);
+}
+
+/* 4. Connected Interactive Journey Section */
+.journey-timeline-wrap {
+  position: relative;
+  margin-top: 48px;
+}
+
+/* Progress track line */
+.journey-track-line {
+  position: absolute;
+  top: 36px;
+  left: 40px;
+  right: 40px;
+  height: 4px;
+  background: #e2e8f0;
+  border-radius: var(--radius-pill);
+  z-index: 1;
+}
+
+.journey-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--gradient-brand);
+  border-radius: inherit;
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.journey-steps-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .journey-track-line {
+    top: 0;
+    left: 28px;
+    right: auto;
+    width: 4px;
+    height: calc(100% - 40px);
+  }
+  .journey-progress-fill {
+    width: 100%;
+    height: 0%;
+    transition: height 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .journey-steps-grid {
+    grid-template-columns: 1fr;
+    padding-left: 60px;
+    gap: 32px;
+  }
+}
+
+.journey-step-card {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  padding: 24px 18px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.journey-step-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  color: var(--color-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  margin-bottom: 16px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.journey-step-card:hover,
+.journey-step-card.is-active {
+  border-color: var(--primary);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(21, 113, 186, 0.12);
+}
+
+.journey-step-card.is-active .journey-step-badge,
+.journey-step-card:hover .journey-step-badge {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(21, 113, 186, 0.2);
+}
+
+.journey-step-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  margin-bottom: 6px;
+}
+
+.journey-step-desc {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+/* 5. Course Cards with Animated Symbol Tiles */
+.course-card-motion {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease;
+  overflow: hidden;
+}
+
+@media (hover: hover) {
+  .course-card-motion:hover {
+    transform: translateY(-6px);
+    border-color: var(--primary-border);
+    box-shadow: 0 16px 36px -8px rgba(21, 113, 186, 0.12);
+  }
+}
+
+/* Symbol Tile in Course Card */
+.course-symbol-tile {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 18px;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background 0.3s ease,
+              color 0.3s ease;
+}
+
+.course-card-motion:hover .course-symbol-tile {
+  transform: scale(1.1) rotate(-4deg);
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(21, 113, 186, 0.25);
+}
+
+/* 6. Link Draw Animation */
+.link-draw {
+  position: relative;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.link-draw::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.link-draw:hover::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* 7. Button Shimmer & Magnetic Pill */
+.btn-magnetic {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-magnetic::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    60deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.btn-magnetic:hover::after {
+  transform: translateX(100%);
+  transition: transform 0.75s ease-in-out;
+}
+
+/* 8. Staggered Fade Up for Content Elements */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger delay helpers */
+[data-delay="100"] { transition-delay: 0.1s; }
+[data-delay="200"] { transition-delay: 0.2s; }
+[data-delay="300"] { transition-delay: 0.3s; }
+[data-delay="400"] { transition-delay: 0.4s; }
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress-bar,
+  .section-divider-draw::after,
+  .journey-progress-fill,
+  .journey-step-card,
+  .course-card-motion,
+  .course-symbol-tile,
+  .btn-magnetic,
+  .btn-magnetic::after,
+  [data-reveal] {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
