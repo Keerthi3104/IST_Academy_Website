@@ -388,7 +388,10 @@ def handle_api(env, db, headers):
     cookies.load(env.get('HTTP_COOKIE', ''))
     token = cookies['institute_session'].value if 'institute_session' in cookies else ''
     now = int(time.time())
-    is_secure = env.get('wsgi.url_scheme') == 'https' or os.environ.get('INSTITUTE_HTTPS') == '1'
+    
+    # Cookie is Secure only when running over real HTTPS or INSTITUTE_HTTPS=1 behind an HTTPS proxy
+    is_https = env.get('wsgi.url_scheme') == 'https' or env.get('HTTP_X_FORWARDED_PROTO') == 'https'
+    is_secure = (os.environ.get('INSTITUTE_HTTPS') == '1' and is_https) or is_https
     secure_attr = '; Secure' if is_secure else ''
 
     # Public Login endpoint
@@ -413,7 +416,15 @@ def handle_api(env, db, headers):
         db.execute('INSERT INTO sessions VALUES (?, ?)', (token, now + 28800))
         db.commit()
         headers.append(('Set-Cookie', f"institute_session={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800{secure_attr}"))
-        return {'ok': True}
+        username = os.environ.get('INSTITUTE_ADMIN_USERNAME', 'admin')
+        return {
+            'ok': True,
+            'user': {
+                'username': username,
+                'role': 'admin',
+                'name': 'Administrator'
+            }
+        }
 
     # Public Enquiries Submission endpoint
     if method == 'POST' and path == '/api/enquiries':
@@ -450,6 +461,18 @@ def handle_api(env, db, headers):
     # Protected endpoints require valid session
     session_row = db.execute('SELECT 1 FROM sessions WHERE token=? AND expires>?', (token, now)).fetchone()
     check(session_row is not None, 'Sign in to continue.', '401 Unauthorized')
+
+    # Session validation endpoint
+    if method == 'GET' and path in ('/api/admin/session', '/api/session'):
+        username = os.environ.get('INSTITUTE_ADMIN_USERNAME', 'admin')
+        return {
+            'authenticated': True,
+            'user': {
+                'username': username,
+                'role': 'admin',
+                'name': 'Administrator'
+            }
+        }
 
     if method == 'POST' and path == '/api/logout':
         db.execute('DELETE FROM sessions WHERE token=?', (token,))
@@ -628,7 +651,8 @@ def application(env, start_response):
         path in APP_ROUTES or
         path.startswith('/courses/') or
         path.startswith('/programs/') or
-        path.startswith('/services/')
+        path.startswith('/services/') or
+        path.startswith('/admin')
     )
 
     if is_app_page and method == 'GET':

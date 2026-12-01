@@ -220,5 +220,83 @@ class WebsiteTests(unittest.TestCase):
         with patch.dict(os.environ, {'INSTITUTE_ADMIN_PASSWORD': 'valid-secret-password-2026'}):
             self.assertTrue(app.validate_admin_password_config(verbose=False))
 
+    def test_admin_auth_and_session_regression(self):
+        # 1. Without cookie, /api/admin/session returns 401
+        status, res = self.request('/api/admin/session')
+        self.assertEqual(status, 401)
+        self.assertFalse(res.get('authenticated', False))
+        self.assertIn('error', res)
+
+        # 2. Login with wrong password returns 401
+        status, res = self.request('/api/login', 'POST', {'password': 'incorrect-password'})
+        self.assertEqual(status, 401)
+        self.assertIn('Incorrect', res.get('error', ''))
+
+        # 3. Plain HTTP environment: Set-Cookie must NOT have Secure flag
+        login_body = json.dumps({'password': self.password}).encode('utf-8')
+        env = {
+            'PATH_INFO': '/api/login',
+            'REQUEST_METHOD': 'POST',
+            'CONTENT_LENGTH': str(len(login_body)),
+            'CONTENT_TYPE': 'application/json',
+            'wsgi.input': io.BytesIO(login_body),
+            'wsgi.url_scheme': 'http'
+        }
+        received = []
+        app.application(env, lambda s, h: received.extend((s, dict(h))))
+        self.assertEqual(int(received[0][:3]), 200)
+        set_cookie = received[1].get('Set-Cookie', '')
+        self.assertIn('institute_session=', set_cookie)
+        self.assertIn('HttpOnly', set_cookie)
+        self.assertIn('SameSite=Strict', set_cookie)
+        self.assertNotIn('Secure', set_cookie, "Secure flag must NOT be present over plain HTTP")
+
+        # 4. HTTPS environment with INSTITUTE_HTTPS=1: Set-Cookie MUST have Secure flag
+        with patch.dict(os.environ, {'INSTITUTE_HTTPS': '1'}):
+            env_https = {
+                'PATH_INFO': '/api/login',
+                'REQUEST_METHOD': 'POST',
+                'CONTENT_LENGTH': str(len(login_body)),
+                'CONTENT_TYPE': 'application/json',
+                'wsgi.input': io.BytesIO(login_body),
+                'wsgi.url_scheme': 'https'
+            }
+            received_https = []
+            app.application(env_https, lambda s, h: received_https.extend((s, dict(h))))
+            self.assertEqual(int(received_https[0][:3]), 200)
+            set_cookie_https = received_https[1].get('Set-Cookie', '')
+            self.assertIn('Secure', set_cookie_https, "Secure flag MUST be present when HTTPS is enabled")
+
+        # 5. Login with correct password returns user and cookie
+        status, res = self.request('/api/login', 'POST', {'password': self.password})
+        self.assertEqual(status, 200)
+        self.assertTrue(res.get('ok'))
+        self.assertIn('user', res)
+        self.assertEqual(res['user']['role'], 'admin')
+
+        # 6. Session endpoint /api/admin/session returns 200 with user
+        status, session = self.request('/api/admin/session')
+        self.assertEqual(status, 200)
+        self.assertTrue(session.get('authenticated'))
+        self.assertEqual(session.get('user', {}).get('role'), 'admin')
+
+        # 7. Admin inbox returns 200 with valid session
+        status, inbox = self.request('/api/inbox')
+        self.assertEqual(status, 200)
+        self.assertIsInstance(inbox, list)
+
+        # 8. Direct admin SPA routes (/admin, /admin/enquiries, /admin/content) serve HTML shell
+        for p in ['/admin', '/admin/enquiries', '/admin/content']:
+            s, body, h = self.request(p)
+            self.assertEqual(s, 200, f"Direct route {p} should return 200")
+            self.assertIn('text/html', h.get('Content-Type', ''))
+            self.assertIn('IST Academy', body.decode('utf-8'))
+
+        # 9. Logout clears session and removes cookie
+        status, res = self.request('/api/logout', 'POST', {})
+        self.assertEqual(status, 200)
+        status, session = self.request('/api/admin/session')
+        self.assertEqual(status, 401)
+
 if __name__ == '__main__':
     unittest.main()

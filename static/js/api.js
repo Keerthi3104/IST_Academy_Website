@@ -36,6 +36,18 @@ export const api = {
     return result;
   },
 
+  async getAdminSession() {
+    const res = await fetch('/api/admin/session', {
+      headers: { 'Accept': 'application/json' }
+    });
+    if (!res.ok) {
+      const err = new Error(res.status === 401 ? 'Unauthorized' : 'Failed to verify session');
+      err.status = res.status;
+      throw err;
+    }
+    return await res.json();
+  },
+
   async login(password) {
     const res = await fetch('/api/login', {
       method: 'POST',

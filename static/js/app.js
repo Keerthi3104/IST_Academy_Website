@@ -2,12 +2,13 @@
  * Inovate Institute of Technology - Main Application Entrypoint
  */
 
-import { api } from './api.js?v=11';
-import { Router } from './router.js?v=11';
-import { initNav, updateActiveNav } from './nav.js?v=11';
-import { initAnimations, initJourneySteps, initIntersectionReveals } from './animations.js?v=11';
-import { initHeroCanvas } from './hero-canvas.js?v=11';
-import { initHeroPathFinder } from './hero-pathfinder.js?v=11';
+import { api } from './api.js?v=12';
+import { Router } from './router.js?v=12';
+import { initNav, updateActiveNav } from './nav.js?v=12';
+import { initAnimations, initJourneySteps, initIntersectionReveals } from './animations.js?v=12';
+import { initHeroCanvas } from './hero-canvas.js?v=12';
+import { initHeroPathFinder } from './hero-pathfinder.js?v=12';
+import { mountAdminWorkspace } from './admin/admin-app.js?v=12';
 
 let appState = {
   content: null,
@@ -41,7 +42,9 @@ async function init() {
       '/verify-certificate': () => renderVerifyCertificate(appContainer),
       '/privacy-policy': () => renderLegal(appContainer, 'privacy'),
       '/terms': () => renderLegal(appContainer, 'terms'),
-      '/admin': () => renderAdmin(appContainer),
+      '/admin': () => handleAdminRoute(appContainer, 'dashboard'),
+      '/admin/enquiries': () => handleAdminRoute(appContainer, 'enquiries'),
+      '/admin/content': () => handleAdminRoute(appContainer, 'content'),
       '*': () => render404(appContainer)
     };
 
@@ -616,27 +619,132 @@ function renderLegal(container, type) {
   `;
 }
 
-function renderAdmin(container) {
+let currentAdminUser = null;
+
+async function handleAdminRoute(container, subview = 'dashboard') {
+  container.innerHTML = `
+    <section class="page-top-section" style="min-height: 60vh; display: flex; align-items: center; justify-content: center;">
+      <div style="text-align: center; color: var(--color-muted);">
+        <div style="margin: 0 auto 16px; width: 36px; height: 36px; border: 3px solid var(--color-line); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
+        <p>Checking staff credentials...</p>
+      </div>
+    </section>
+  `;
+
+  try {
+    const sessionRes = await api.getAdminSession();
+    if (sessionRes && sessionRes.authenticated && sessionRes.user) {
+      currentAdminUser = sessionRes.user;
+      mountAdminWorkspace(container, currentAdminUser, subview, async () => {
+        try {
+          await api.logout();
+        } catch (_) {}
+        currentAdminUser = null;
+        renderAdminLogin(container, 'You have been signed out successfully.', true);
+      });
+      return;
+    }
+  } catch (err) {
+    currentAdminUser = null;
+  }
+
+  // Not authenticated: render the login form
+  renderAdminLogin(container);
+}
+
+function renderAdminLogin(container, initialMsg = '', isSuccess = false) {
   container.innerHTML = `
     <section class="page-top-section">
       <div class="container" style="max-width: 480px;">
-        <div class="card" style="padding: 40px;">
-          <div class="eyebrow">Staff Portal</div>
-          <h2 style="margin: 12px 0 20px;">Staff Sign In</h2>
-          <form id="adminLoginForm" onsubmit="event.preventDefault(); window.handleAdminLogin();">
-            <div class="form-group">
-              <label class="form-label" for="adminPasswordInput">Admin Password</label>
-              <input type="password" id="adminPasswordInput" class="form-input" required placeholder="Enter administrator password">
+        <div class="card" style="padding: 40px; box-shadow: var(--shadow-md);">
+          <div class="eyebrow" style="margin-bottom: 12px;">Staff Portal</div>
+          <h2 style="margin: 0 0 12px; font-size: 1.5rem;">Staff Sign In</h2>
+          <p style="color: var(--color-muted); font-size: 0.9375rem; margin-bottom: 24px; line-height: 1.5;">
+            Sign in with administrator credentials to review enquiries, update lead statuses, and manage course offerings.
+          </p>
+
+          <form id="adminLoginForm">
+            <div class="form-group" style="margin-bottom: 20px;">
+              <label class="form-label" for="adminPasswordInput" style="display: block; font-weight: 600; margin-bottom: 8px;">Administrator Password</label>
+              <input type="password" id="adminPasswordInput" class="form-input" required placeholder="Enter administrator password" autocomplete="current-password" style="width: 100%; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--color-line);">
             </div>
-            <button type="submit" class="btn btn-primary btn-pill" style="width: 100%; margin-top: 12px;">
+            <button type="submit" id="adminLoginSubmitBtn" class="btn btn-primary btn-pill" style="width: 100%; padding: 12px; justify-content: center;">
               Sign In to Admissions Inbox &rarr;
             </button>
           </form>
-          <div id="loginFeedback" style="margin-top: 16px; font-size: 0.875rem;"></div>
+
+          <div id="loginFeedback" style="margin-top: 16px; font-size: 0.875rem; line-height: 1.5; ${initialMsg ? (isSuccess ? 'color: #059669;' : 'color: #dc2626;') : ''}">
+            ${initialMsg ? escapeHTML(initialMsg) : ''}
+          </div>
+
+          <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--color-line); font-size: 0.8125rem; color: var(--color-muted); line-height: 1.6;">
+            <strong>Security Notice:</strong> Staff sessions automatically expire after 8 hours of inactivity. Maximum 5 failed sign-in attempts before a 10-minute cooldown.
+          </div>
         </div>
       </div>
     </section>
   `;
+
+  const form = document.getElementById('adminLoginForm');
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('adminPasswordInput');
+      const feedback = document.getElementById('loginFeedback');
+      const btn = document.getElementById('adminLoginSubmitBtn');
+      if (!input || !feedback) return;
+
+      const password = input.value.trim();
+      if (!password) {
+        feedback.textContent = 'Please enter administrator password.';
+        feedback.style.color = '#dc2626';
+        return;
+      }
+
+      feedback.textContent = 'Verifying credentials...';
+      feedback.style.color = 'var(--primary)';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Authenticating...';
+      }
+
+      try {
+        const res = await api.login(password);
+        feedback.textContent = 'Authenticated. Loading workspace...';
+        feedback.style.color = '#059669';
+        currentAdminUser = res.user || { username: 'admin', role: 'admin', name: 'Administrator' };
+
+        setTimeout(() => {
+          mountAdminWorkspace(container, currentAdminUser, 'dashboard', async () => {
+            try {
+              await api.logout();
+            } catch (_) {}
+            currentAdminUser = null;
+            renderAdminLogin(container, 'You have been signed out successfully.', true);
+          });
+        }, 200);
+      } catch (err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Sign In to Admissions Inbox →';
+        }
+        let msg = err.message || 'Login failed';
+        if (msg.includes('401') || msg.toLowerCase().includes('incorrect') || msg.toLowerCase().includes('invalid')) {
+          msg = 'Incorrect administrator password. Please try again.';
+        } else if (msg.includes('429') || msg.toLowerCase().includes('too many') || msg.toLowerCase().includes('locked')) {
+          msg = 'Too many failed login attempts. Temporarily locked out for 10 minutes.';
+        } else if (msg.includes('503') || msg.toLowerCase().includes('configured') || msg.toLowerCase().includes('12')) {
+          msg = 'Server configuration required: INSTITUTE_ADMIN_PASSWORD is missing or shorter than 12 characters.';
+        }
+        feedback.textContent = msg;
+        feedback.style.color = '#dc2626';
+      }
+    });
+  }
+}
+
+function renderAdmin(container) {
+  handleAdminRoute(container, 'dashboard');
 }
 
 function renderServices(container) {
@@ -790,23 +898,11 @@ function escapeHTML(str) {
   }[tag] || tag));
 }
 
-// Global hook for login form submit
+// Global hook for login form submit (backward-compatibility alias)
 window.handleAdminLogin = async function() {
-  const input = document.getElementById('adminPasswordInput');
-  const feedback = document.getElementById('loginFeedback');
-  if (!input || !feedback) return;
-  feedback.textContent = 'Verifying credentials...';
-  feedback.style.color = 'var(--primary)';
-
-  try {
-    await api.login(input.value);
-    feedback.textContent = 'Authenticated. Redirecting...';
-    feedback.style.color = '#059669';
-    // In later phase, redirect to full admin dashboard
-    window.location.reload();
-  } catch (err) {
-    feedback.textContent = err.message || 'Login failed';
-    feedback.style.color = '#dc2626';
+  const form = document.getElementById('adminLoginForm');
+  if (form) {
+    form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   }
 };
 
