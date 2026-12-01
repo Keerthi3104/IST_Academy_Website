@@ -94,10 +94,22 @@
   font-size: var(--font-size-base);
 }
 
+@media (max-width: 380px) {
+  .btn-lg {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    padding: 12px 18px;
+    font-size: 0.9375rem;
+  }
+}
+
 /* Cards */
 .card {
   background-color: var(--color-card);
   border: 1px solid var(--color-line);
+  min-width: 0;
+  overflow-wrap: anywhere;
   border-radius: var(--radius-lg);
   padding: var(--space-6);
   transition: transform var(--duration-normal) var(--ease-spring),
@@ -256,4 +268,117 @@
 @keyframes slideUp {
   from { transform: translateY(100%); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
+}
+
+/* Password Field Eye Toggle, Caps Lock, Strength Meter & Rules (FIX 5) */
+.pw-field-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.pw-field-wrap input.form-input {
+  padding-right: 48px !important;
+  width: 100%;
+}
+
+.pw-toggle-btn {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.pw-toggle-btn:hover {
+  color: var(--primary);
+  background: var(--primary-soft-2);
+}
+
+.pw-toggle-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  color: var(--primary);
+}
+
+.pw-caps-warning {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.pw-caps-warning.is-visible {
+  display: inline-flex;
+}
+
+.pw-strength-box {
+  margin-top: 10px;
+  padding: 12px 14px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+}
+
+.pw-strength-bar-track {
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 6px 0 8px;
+}
+
+.pw-strength-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.pw-rules-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 4px 12px;
+  font-size: 0.8125rem;
+}
+
+.pw-rule-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-muted);
+}
+
+.pw-rule-item.is-met {
+  color: #059669;
+  font-weight: 600;
+}
+
+.pw-match-status {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
 }

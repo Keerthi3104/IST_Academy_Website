@@ -18,13 +18,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="/static/css/tokens.css?v=12">
-  <link rel="stylesheet" href="/static/css/base.css?v=12">
-  <link rel="stylesheet" href="/static/css/components.css?v=12">
-  <link rel="stylesheet" href="/static/css/layout.css?v=12">
-  <link rel="stylesheet" href="/static/css/nav.css?v=12">
-  <link rel="stylesheet" href="/static/css/hero.css?v=12">
-  <link rel="stylesheet" href="/static/css/motion.css?v=12">
+  <link rel="stylesheet" href="/static/css/tokens.css?v=14">
+  <link rel="stylesheet" href="/static/css/base.css?v=14">
+  <link rel="stylesheet" href="/static/css/components.css?v=14">
+  <link rel="stylesheet" href="/static/css/layout.css?v=14">
+  <link rel="stylesheet" href="/static/css/nav.css?v=14">
+  <link rel="stylesheet" href="/static/css/hero.css?v=14">
+  <link rel="stylesheet" href="/static/css/motion.css?v=14">
+  <link rel="stylesheet" href="/static/css/catalog.css?v=14">
+  <link rel="stylesheet" href="/static/css/admin.css?v=14">
 </head>
 <body>
   <!-- Scroll Progress Indicator -->
@@ -248,7 +250,7 @@
 
         <!-- More Dropdown -->
         <li class="nav-item has-dropdown">
-          <a href="#" class="nav-link" onclick="return false;">
+          <a href="#" class="nav-link" id="moreNavLink" onclick="return false;">
             <span>More</span>
             <svg class="nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </a>
@@ -334,11 +336,11 @@
         <div class="drawer-accordion-content">
           <a href="/courses" class="drawer-sublink" data-link><strong>All Modular Courses</strong></a>
           <a href="/courses/fullstack-web" class="drawer-sublink" data-link>Full Stack Web Development</a>
-          <a href="/courses/python-programming" class="drawer-sublink" data-link>Python Programming &amp; Logic</a>
+          <a href="/courses/python-basics" class="drawer-sublink" data-link>Python Programming Basics</a>
           <a href="/courses/react-advanced" class="drawer-sublink" data-link>React &amp; Modern Frontend</a>
           <a href="/courses/sql-data-analytics" class="drawer-sublink" data-link>SQL &amp; Data Analytics</a>
           <a href="/courses/cloud-devops" class="drawer-sublink" data-link>Cloud &amp; DevOps Engineering</a>
-          <a href="/courses/cybersecurity-basics" class="drawer-sublink" data-link>Cybersecurity Fundamentals</a>
+          <a href="/courses/cybersecurity" class="drawer-sublink" data-link>Cybersecurity Fundamentals</a>
           <a href="/courses/ui-ux-design" class="drawer-sublink" data-link>UI/UX Design</a>
         </div>
       </li>
@@ -528,10 +530,15 @@
     </div>
   </footer>
 
+  <!-- Back to top button -->
+  <button type="button" id="backToTopBtn" class="back-to-top-btn" aria-label="Back to top" title="Back to top">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- JavaScript ES Modules Entrypoint -->
-  <script type="module" src="/static/js/app.js?v=12"></script>
+  <script type="module" src="/static/js/app.js?v=14"></script>
 </body>
 </html>

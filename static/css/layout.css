@@ -180,24 +180,29 @@
   font-weight: 600;
   color: var(--color-ink);
   border-radius: var(--radius-pill);
-  transition: all var(--duration-fast) ease;
+  transition: color var(--duration-fast) ease;
   min-height: 44px;
 }
 
-.nav-link:hover, .nav-link.is-active {
+.nav-link.is-active {
   color: var(--primary);
-  background-color: var(--primary-soft);
 }
 
 .nav-link svg {
   transition: transform var(--duration-fast) ease;
 }
 
-.nav-item:hover .nav-link svg {
-  transform: rotate(180deg);
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover {
+    color: var(--primary);
+  }
+
+  .nav-item:hover .nav-link svg {
+    transform: rotate(180deg);
+  }
 }
 
-/* Mega-Menu for Courses */
+/* Mega-Menu for Courses (legacy selector kept inert; state controlled via nav.js .is-open) */
 .mega-menu {
   position: absolute;
   top: calc(100% + 14px);
@@ -212,16 +217,8 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: all var(--duration-normal) var(--ease-spring);
+  transition: opacity var(--duration-normal) ease, transform var(--duration-normal) var(--ease-spring), visibility var(--duration-normal);
   z-index: 950;
-}
-
-.nav-item:hover .mega-menu,
-.nav-item:focus-within .mega-menu {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateX(-50%) translateY(0);
 }
 
 .mega-menu-grid {

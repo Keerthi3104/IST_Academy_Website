@@ -1,0 +1,339 @@
+/* ==========================================================================
+   Inovate Institute of Technology - Staff Administration Workspace Styles
+   ========================================================================== */
+
+.admin-shell {
+  min-height: 78vh;
+  padding: 20px 0 60px;
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.admin-layout.is-sidebar-collapsed {
+  grid-template-columns: 72px minmax(0, 1fr);
+}
+
+.admin-sidebar {
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  padding: 16px 12px;
+  position: sticky;
+  top: var(--header-offset, 84px);
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 12px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.admin-brand-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--gradient-brand);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  flex-shrink: 0;
+}
+
+.admin-layout.is-sidebar-collapsed .admin-brand-text,
+.admin-layout.is-sidebar-collapsed .admin-nav-group-label,
+.admin-layout.is-sidebar-collapsed .admin-nav-label,
+.admin-layout.is-sidebar-collapsed .admin-nav-badge {
+  display: none;
+}
+
+.admin-nav-group {
+  margin-bottom: 14px;
+}
+
+.admin-nav-group-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+  padding: 4px 10px;
+  margin-bottom: 4px;
+}
+
+.admin-nav-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.admin-nav-btn:hover {
+  background: var(--primary-soft-2);
+  color: var(--primary);
+}
+
+.admin-nav-btn.is-active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.admin-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-nav-left svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.admin-nav-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.admin-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.admin-topbar {
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  padding: 16px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-breadcrumbs {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  margin-bottom: 4px;
+}
+
+.admin-breadcrumbs strong {
+  color: var(--color-ink);
+}
+
+.admin-btn-danger {
+  background: #dc2626;
+  color: #ffffff;
+  border: 1px solid #b91c1c;
+}
+
+.admin-btn-danger:hover {
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+.admin-mobile-bar-btn {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .admin-layout,
+  .admin-layout.is-sidebar-collapsed {
+    grid-template-columns: 1fr;
+  }
+  .admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    max-width: 85vw;
+    z-index: 1400;
+    border-radius: 0 16px 16px 0;
+    overflow-y: auto;
+    transform: translateX(-105%);
+    transition: transform 0.25s ease;
+  }
+  .admin-sidebar.is-mobile-open {
+    transform: translateX(0);
+  }
+  .admin-mobile-bar-btn {
+    display: inline-flex;
+  }
+}
+
+/* Status Badges */
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.admin-badge-published {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.admin-badge-draft {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.admin-badge-placeholder {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.admin-row-highlight {
+  animation: adminRowFlash 2.2s ease;
+}
+
+@keyframes adminRowFlash {
+  0% { background-color: #dbeafe; }
+  100% { background-color: transparent; }
+}
+
+/* Loading Skeletons */
+.admin-skeleton {
+  height: 16px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: skeletonPulse 1.4s infinite;
+}
+
+@keyframes skeletonPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Drawer / Modal Overlay */
+.admin-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.55);
+  backdrop-filter: blur(3px);
+  z-index: 1500;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.admin-drawer-panel {
+  width: 660px;
+  max-width: 100vw;
+  height: 100%;
+  overflow-y: auto;
+  background: #ffffff;
+  padding: 28px 24px;
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.2);
+}
+
+.admin-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.6);
+  z-index: 1600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.admin-modal-box {
+  width: 100%;
+  max-width: 520px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 26px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+}
+
+.admin-field-help {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  margin-top: 4px;
+}
+
+.admin-field-error {
+  font-size: 0.8125rem;
+  color: #dc2626;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+/* Undo Soft Delete Floating Bar */
+.admin-undo-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 12px 18px;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.9375rem;
+}
+
+.admin-drag-row {
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.admin-drag-row.is-dragging {
+  opacity: 0.55;
+  border-color: var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-skeleton,
+  .admin-row-highlight {
+    animation: none !important;
+  }
+}

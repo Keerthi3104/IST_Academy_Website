@@ -315,20 +315,31 @@
 
 .nav-active-pill {
   position: absolute;
-  top: 50%;
+  top: 0;
   left: 0;
-  height: 36px;
+  width: 0;
+  height: 0;
   background: var(--primary-soft);
   border-radius: var(--radius-pill);
-  transform: translateY(-50%);
+  transform: translate3d(0, 0, 0);
   pointer-events: none;
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.35s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.2s ease;
   z-index: 1;
   opacity: 0;
+  will-change: transform, width, height, opacity;
 }
 
 .nav-active-pill.is-active {
   opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-active-pill {
+    transition: none !important;
+  }
 }
 
 .nav-item {
@@ -336,7 +347,8 @@
   z-index: 2;
 }
 
-.nav-link {
+.nav-menu .nav-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -344,15 +356,38 @@
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--color-ink);
+  background: transparent;
+  background-color: transparent;
   text-decoration: none;
   border-radius: var(--radius-pill);
   transition: color 0.2s ease;
   white-space: nowrap;
 }
 
-.nav-link:hover,
-.nav-link.is-active {
+.nav-menu .nav-link.is-active,
+.nav-menu .nav-link.is-pill-target {
   color: var(--primary);
+  background: transparent;
+  background-color: transparent;
+}
+
+.nav-menu.has-hover-or-focus .nav-link.is-active:not(.is-pill-target) {
+  color: var(--color-ink);
+}
+
+.nav-menu .nav-link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  color: var(--primary);
+  background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-menu .nav-link:hover {
+    color: var(--primary);
+    background: transparent;
+    background-color: transparent;
+  }
 }
 
 /* Dropdown Caret Icon */
@@ -362,9 +397,21 @@
   transition: transform 0.2s ease;
 }
 
-.has-dropdown:hover .nav-caret,
-.has-dropdown:focus-within .nav-caret {
+.has-dropdown.is-open .nav-caret {
   transform: rotate(180deg);
+}
+
+/* Invisible hover bridge covering the gap between trigger and dropdown panel */
+.has-dropdown.is-open::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: -14px;
+  right: -14px;
+  height: 22px;
+  background: transparent;
+  pointer-events: auto;
+  z-index: 998;
 }
 
 /* 4. STANDARD DROPDOWNS (Services, Programs, More) */
@@ -397,8 +444,7 @@
   gap: 6px;
 }
 
-.has-dropdown:hover > .nav-dropdown-menu,
-.has-dropdown:focus-within > .nav-dropdown-menu {
+.has-dropdown.is-open > .nav-dropdown-menu {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -428,18 +474,25 @@
   transition: background 0.15s ease;
 }
 
-.dropdown-item:hover {
+@media (hover: hover) and (pointer: fine) {
+  .dropdown-item:hover {
+    background: var(--primary-soft-2);
+  }
+  .dropdown-item:hover .dropdown-item-title {
+    color: var(--primary);
+  }
+}
+
+.dropdown-item:focus-visible {
   background: var(--primary-soft-2);
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
 }
 
 .dropdown-item-title {
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--color-ink);
-}
-
-.dropdown-item:hover .dropdown-item-title {
-  color: var(--primary);
 }
 
 .dropdown-item-desc {
@@ -469,8 +522,7 @@
   overflow: hidden;
 }
 
-.has-mega-menu:hover .mega-menu-wide,
-.has-mega-menu:focus-within .mega-menu-wide {
+.has-mega-menu.is-open > .mega-menu-wide {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -954,6 +1006,19 @@ body.input-focused .sticky-bottom-bar,
   }
   .desktop-nav-only {
     display: none !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .sticky-bottom-bar {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .sticky-bottom-btn {
+    font-size: 0.75rem;
+    padding: 8px 6px;
+    gap: 4px;
+    min-width: 0;
   }
 }
 

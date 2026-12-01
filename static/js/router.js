@@ -35,12 +35,19 @@ export class Router {
   }
 
   navigate(path) {
-    if (window.location.pathname === path) return;
+    const currentFull = window.location.pathname + window.location.search + window.location.hash;
+    if (currentFull === path) return;
     window.history.pushState(null, '', path);
     this.resolve(path);
   }
 
-  async resolve(path) {
+  async resolve(rawPath) {
+    const hashIndex = rawPath.indexOf('#');
+    const hash = hashIndex >= 0 ? rawPath.slice(hashIndex) : (window.location.hash || '');
+    const pathNoHash = hashIndex >= 0 ? rawPath.slice(0, hashIndex) : rawPath;
+    const queryIndex = pathNoHash.indexOf('?');
+    const path = (queryIndex >= 0 ? pathNoHash.slice(0, queryIndex) : pathNoHash) || '/';
+
     let handler = this.routes[path];
     let params = {};
 
@@ -63,17 +70,24 @@ export class Router {
       handler = this.routes['*'] || this.routes['/'];
     }
 
-    // Use View Transitions API if supported
-    if (document.startViewTransition) {
-      document.startViewTransition(async () => {
-        await handler(params);
-        if (this.onNavigate) this.onNavigate(path);
-        window.scrollTo(0, 0);
-      });
-    } else {
+    const finalize = async () => {
       await handler(params);
       if (this.onNavigate) this.onNavigate(path);
+      if (hash && hash.length > 1) {
+        const target = document.getElementById(hash.slice(1));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+      }
       window.scrollTo(0, 0);
+    };
+
+    // Use View Transitions API if supported
+    if (document.startViewTransition) {
+      document.startViewTransition(finalize);
+    } else {
+      await finalize();
     }
   }
 }

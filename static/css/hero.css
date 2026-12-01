@@ -43,7 +43,7 @@
 
 @media (max-width: 1024px) {
   .hero-inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 40px;
   }
 }
@@ -51,6 +51,7 @@
 /* Left Column: Headlines & Actions */
 .hero-copy {
   max-width: 680px;
+  min-width: 0;
 }
 
 .hero-tagline-badge {
@@ -146,6 +147,24 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 420px) {
+  .hero-heading {
+    font-size: 2rem;
+  }
+  .hero-heading .hero-headline-accent {
+    white-space: normal;
+  }
+  .hero-rotating-box {
+    flex-wrap: wrap;
+  }
+  .hero-tagline-badge {
+    max-width: 100%;
+    font-size: 0.75rem;
+  }
 }
 
 .pathfinder-card {
@@ -505,7 +524,7 @@
 
 @media (max-width: 992px) {
   .stats-grid-strict {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
 }
@@ -515,9 +534,26 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   padding: 24px 20px;
+  min-width: 0;
   text-align: center;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+@media (max-width: 380px) {
+  .stats-grid-strict {
+    gap: 10px;
+  }
+  .stat-item-card {
+    padding: 16px 10px;
+  }
+  .stat-num-val {
+    font-size: 1.5rem !important;
+    overflow-wrap: anywhere;
+  }
+  .stat-label-text {
+    font-size: 0.8125rem;
+  }
 }
 
 .stat-item-card:hover {

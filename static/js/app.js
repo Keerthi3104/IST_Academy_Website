@@ -2,13 +2,24 @@
  * Inovate Institute of Technology - Main Application Entrypoint
  */
 
-import { api } from './api.js?v=12';
-import { Router } from './router.js?v=12';
-import { initNav, updateActiveNav } from './nav.js?v=12';
-import { initAnimations, initJourneySteps, initIntersectionReveals } from './animations.js?v=12';
-import { initHeroCanvas } from './hero-canvas.js?v=12';
-import { initHeroPathFinder } from './hero-pathfinder.js?v=12';
-import { mountAdminWorkspace } from './admin/admin-app.js?v=12';
+import { api } from './api.js?v=14';
+import { Router } from './router.js?v=14';
+import { initNav, updateActiveNav } from './nav.js?v=14';
+import { initAnimations, initJourneySteps, initIntersectionReveals, showToast } from './animations.js?v=14';
+import { initHeroCanvas } from './hero-canvas.js?v=14';
+import { initHeroPathFinder } from './hero-pathfinder.js?v=14';
+import { mountAdminWorkspace } from './admin/admin-app.js?v=14';
+import {
+  renderCoursesPageContent,
+  renderCourseDetailPage,
+  renderProgramCard,
+  renderServiceCard,
+  attachClickableCards,
+  renderBreadcrumb,
+  getTrackTheme,
+  getToolBadgeHTML
+} from './catalog-ui.js?v=14';
+import { enhancePasswordField } from './password-ui.js?v=14';
 
 let appState = {
   content: null,
@@ -23,9 +34,10 @@ async function init() {
     appState.content = response.data;
     appState.version = response.version;
 
-    // Initialize floating navigation and animations
+    // Initialize floating navigation, animations, and Back-to-Top button
     initNav(appState.content);
     initAnimations();
+    initBackToTop();
 
     // Define route handlers
     const routes = {
@@ -44,7 +56,19 @@ async function init() {
       '/terms': () => renderLegal(appContainer, 'terms'),
       '/admin': () => handleAdminRoute(appContainer, 'dashboard'),
       '/admin/enquiries': () => handleAdminRoute(appContainer, 'enquiries'),
-      '/admin/content': () => handleAdminRoute(appContainer, 'content'),
+      '/admin/content': () => handleAdminRoute(appContainer, 'courses'),
+      '/admin/courses': () => handleAdminRoute(appContainer, 'courses'),
+      '/admin/services': () => handleAdminRoute(appContainer, 'services'),
+      '/admin/programs': () => handleAdminRoute(appContainer, 'programs'),
+      '/admin/faqs': () => handleAdminRoute(appContainer, 'faqs'),
+      '/admin/testimonials': () => handleAdminRoute(appContainer, 'testimonials'),
+      '/admin/team': () => handleAdminRoute(appContainer, 'team'),
+      '/admin/media': () => handleAdminRoute(appContainer, 'media'),
+      '/admin/users': () => handleAdminRoute(appContainer, 'users'),
+      '/admin/settings': () => handleAdminRoute(appContainer, 'settings'),
+      '/admin/activity': () => handleAdminRoute(appContainer, 'activity'),
+      '/admin/password': () => handleAdminRoute(appContainer, 'password'),
+      '/admin/help': () => handleAdminRoute(appContainer, 'help'),
       '*': () => render404(appContainer)
     };
 
@@ -309,7 +333,7 @@ function renderHome(container) {
           <a href="/courses" class="btn btn-secondary btn-pill" data-link>View All ${courses.length} Courses &rarr;</a>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 24px;">
           ${courses.slice(0, 6).map((course, idx) => `
             <div class="course-card-motion" data-reveal data-delay="${((idx % 3) + 1) * 100}">
               <div>
@@ -350,7 +374,7 @@ function renderHome(container) {
           <p style="margin-top: 8px;">Learn in an environment where real software products are designed, built, and maintained by our parent company.</p>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 24px;">
           ${istProducts.map((prod, idx) => `
             <div class="card" style="background: var(--color-white);" data-reveal data-delay="${((idx % 3) + 1) * 100}">
               <h3 style="font-size: 1.125rem; margin-bottom: 8px; color: var(--primary);">${escapeHTML(prod.name)}</h3>
@@ -394,35 +418,88 @@ function renderHome(container) {
   initIntersectionReveals();
 }
 
+function initBackToTop() {
+  const btn = document.getElementById('backToTopBtn');
+  if (!btn) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const toggleBtn = () => {
+    btn.classList.toggle('is-visible', window.scrollY > 450);
+  };
+  window.addEventListener('scroll', toggleBtn, { passive: true });
+  btn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  });
+  toggleBtn();
+}
+
 function renderAbout(container) {
-  const site = appState.content.site || {};
   const values = appState.content.values || [];
   const facilities = appState.content.facilities || [];
+  const team = appState.content.teamMembers || [];
+  const timeline = appState.content.timeline || [];
+  const story = appState.content.story || [];
 
   container.innerHTML = `
     <section class="page-top-section">
       <div class="container">
+        ${renderBreadcrumb([{ label: 'Home', href: '/' }, { label: 'About Us' }])}
         <div class="eyebrow">About Inovate Institute of Technology</div>
-        <h1 style="margin: 16px 0 24px;">Practical Software Engineering Education</h1>
-        <p style="font-size: 1.125rem; max-width: 760px; line-height: 1.7; color: var(--color-muted); margin-bottom: 48px;">
+        <h1 style="margin: 12px 0 20px;">Practical Software Engineering Education</h1>
+        <p style="font-size: 1.0625rem; max-width: 780px; line-height: 1.7; color: var(--color-muted); margin-bottom: 36px;">
           Inovate Institute of Technology is the practical education wing of Inovate Solution Technology in Madurai, Tamil Nadu. We prepare students, graduates, and professionals for technology careers through project-driven training, code reviews, and direct faculty mentorship.
         </p>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-bottom: 64px;">
+        ${story.length ? `
+          <div class="card" style="padding: 28px; margin-bottom: 40px; background: var(--color-paper);">
+            <h2 style="font-size: 1.25rem; margin-bottom: 12px;">Our Story</h2>
+            <div style="display: flex; flex-direction: column; gap: 12px; color: var(--color-muted); line-height: 1.65;">
+              ${story.map(p => `<p style="margin: 0;">${escapeHTML(p)}</p>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <h2 style="margin-bottom: 20px;">Core Engineering Values</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px; margin-bottom: 52px;">
           ${values.map(v => `
-            <div class="card">
-              <h3 style="font-size: 1.25rem; color: var(--primary); margin-bottom: 8px;">${escapeHTML(v.title || v.name || '')}</h3>
-              <p style="font-size: 0.9375rem; line-height: 1.6; color: var(--color-muted);">${escapeHTML(v.description || v.text || '')}</p>
+            <div class="card" style="padding: 24px;">
+              <h3 style="font-size: 1.125rem; color: var(--primary); margin-bottom: 8px;">${escapeHTML(v.title || v.name || '')}</h3>
+              <p style="font-size: 0.9375rem; line-height: 1.6; color: var(--color-muted); margin: 0;">${escapeHTML(v.desc || v.description || v.text || '')}</p>
             </div>
           `).join('')}
         </div>
 
-        <h2 style="margin-bottom: 24px;">Campus Facilities</h2>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+        ${timeline.length ? `
+          <h2 style="margin-bottom: 20px;">Milestones</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; margin-bottom: 52px;">
+            ${timeline.map(t => `
+              <div class="card" style="padding: 20px; border-top: 3px solid var(--primary);">
+                <div style="font-size: 0.8125rem; font-weight: 700; color: var(--primary); margin-bottom: 4px;">${escapeHTML(t.year || '')}</div>
+                <h3 style="font-size: 1.0625rem; margin: 0 0 6px;">${escapeHTML(t.event || '')}</h3>
+                <p style="font-size: 0.875rem; color: var(--color-muted); margin: 0; line-height: 1.5;">${escapeHTML(t.detail || '')}</p>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        ${team.length ? `
+          <h2 style="margin-bottom: 20px;">Mentors &amp; Engineering Team</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 20px; margin-bottom: 52px;">
+            ${team.map(m => `
+              <div class="card" style="padding: 22px;">
+                <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--primary); margin-bottom: 4px;">${escapeHTML(m.role || '')}</div>
+                <h3 style="font-size: 1.0625rem; margin: 0 0 8px;">${escapeHTML(m.name || '')}</h3>
+                <p style="font-size: 0.875rem; color: var(--color-muted); margin: 0; line-height: 1.55;">${escapeHTML(m.bio || '')}</p>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <h2 style="margin-bottom: 20px;">Campus Facilities</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 20px;">
           ${facilities.map(f => `
-            <div class="card" style="background: var(--color-paper);">
+            <div class="card" style="background: var(--color-paper); padding: 22px;">
               <h3 style="font-size: 1.125rem; margin-bottom: 6px;">${escapeHTML(f.title || f.name || '')}</h3>
-              <p style="font-size: 0.875rem; color: var(--color-muted);">${escapeHTML(f.description || f.text || '')}</p>
+              <p style="font-size: 0.9375rem; color: var(--color-muted); margin: 0; line-height: 1.55;">${escapeHTML(f.desc || f.description || f.text || '')}</p>
             </div>
           `).join('')}
         </div>
@@ -432,119 +509,91 @@ function renderAbout(container) {
 }
 
 function renderCourses(container) {
-  const courses = appState.content.courses || [];
-  const programs = appState.content.programs || [];
-
-  container.innerHTML = `
-    <section class="page-top-section">
-      <div class="container">
-        <div class="eyebrow">Curriculum Catalogue</div>
-        <h1 style="margin: 16px 0 16px;">Courses &amp; Career Tracks</h1>
-        <p style="font-size: 1.125rem; max-width: 700px; color: var(--color-muted); margin-bottom: 48px;">
-          Modular technology courses and multi-month career roadmaps designed around practical application.
-        </p>
-
-        <!-- Multi-Month Roadmaps -->
-        <h2 style="margin-bottom: 24px;">Career Roadmaps (Programs)</h2>
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; margin-bottom: 64px;">
-          ${programs.map(prog => `
-            <div class="card" style="border-top: 4px solid var(--primary);">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                <span class="tag">${escapeHTML(prog.level || 'Full Roadmap')}</span>
-                <span style="font-size: 0.8125rem; font-weight: 600; color: var(--color-muted);">${escapeHTML(prog.duration || 'Multi-Month')}</span>
-              </div>
-              <h3 style="margin-bottom: 8px;">${escapeHTML(prog.title)}</h3>
-              <p style="font-size: 0.9375rem; color: var(--color-muted); margin-bottom: 20px; line-height: 1.5;">
-                ${escapeHTML(prog.subtitle || prog.shortDescription || '')}
-              </p>
-              <a href="/programs/${prog.id}" class="btn btn-secondary btn-sm btn-pill" data-link>View Roadmap &rarr;</a>
-            </div>
-          `).join('')}
-        </div>
-
-        <!-- Modular Courses -->
-        <h2 style="margin-bottom: 24px;">Modular Courses</h2>
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;">
-          ${courses.map(c => `
-            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
-              <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                  <span class="tag">${escapeHTML(c.level || 'Modular')}</span>
-                  <span style="font-size: 0.8125rem; font-weight: 600; color: var(--color-muted);">${escapeHTML(c.duration || 'Flexible')}</span>
-                </div>
-                <h3 style="margin-bottom: 8px;">${escapeHTML(c.title)}</h3>
-                <p style="font-size: 0.9375rem; color: var(--color-muted); margin-bottom: 16px; line-height: 1.5;">
-                  ${escapeHTML(c.shortDescription || c.subtitle || '')}
-                </p>
-              </div>
-              <a href="/courses/${c.id}" class="btn btn-secondary btn-sm btn-pill" style="align-self: flex-start;" data-link>
-                View Syllabus &rarr;
-              </a>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    </section>
-  `;
+  renderCoursesPageContent(container, appState, initIntersectionReveals);
 }
 
 function renderCourseDetail(container, slug) {
-  const course = (appState.content.courses || []).find(c => c.id === slug);
-  if (!course) {
-    render404(container);
-    return;
-  }
-
-  container.innerHTML = `
-    <section class="page-top-section">
-      <div class="container">
-        <a href="/courses" class="btn btn-ghost btn-sm" style="margin-bottom: 24px;" data-link>&larr; Back to all courses</a>
-        <div class="eyebrow">${escapeHTML(course.level || 'Modular Course')} &bull; ${escapeHTML(course.duration || 'Flexible')}</div>
-        <h1 style="margin: 16px 0 20px;">${escapeHTML(course.title)}</h1>
-        <p style="font-size: 1.125rem; max-width: 760px; color: var(--color-muted); line-height: 1.7; margin-bottom: 40px;">
-          ${escapeHTML(course.description || course.shortDescription || course.subtitle || '')}
-        </p>
-
-        <div style="display: grid; grid-template-columns: 1fr; gap: 40px;">
-          <div class="card" style="max-width: 600px; padding: 32px;">
-            <h3 style="margin-bottom: 16px;">Enquire About This Course</h3>
-            <p style="font-size: 0.9375rem; color: var(--color-muted); margin-bottom: 24px;">
-              Contact admissions to discuss syllabus details, upcoming batch options, and enrollment.
-            </p>
-            <a href="/contact" class="btn btn-primary btn-pill" data-link>
-              Enquire for ${escapeHTML(course.title)} &rarr;
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  `;
+  const rendered = renderCourseDetailPage(container, appState, slug, initIntersectionReveals);
+  if (!rendered) render404(container);
 }
 
 function renderProgramDetail(container, slug) {
-  const program = (appState.content.programs || []).find(p => p.id === slug);
+  const program = (appState.content.programs || []).find(p => p.id === slug && p.published !== false);
   if (!program) {
     render404(container);
     return;
   }
 
+  const theme = getTrackTheme({ category: program.label || program.title, id: program.id, title: program.title });
+  const roadmap = program.roadmap || [];
+  const waText = encodeURIComponent(`Hello IST Admissions, I am interested in the ${program.title} (${program.duration}).`);
+
   container.innerHTML = `
     <section class="page-top-section">
       <div class="container">
-        <a href="/courses" class="btn btn-ghost btn-sm" style="margin-bottom: 24px;" data-link>&larr; Back to courses</a>
-        <div class="eyebrow">Career Roadmap</div>
-        <h1 style="margin: 16px 0 20px;">${escapeHTML(program.title)}</h1>
-        <p style="font-size: 1.125rem; max-width: 760px; color: var(--color-muted); line-height: 1.7; margin-bottom: 40px;">
-          ${escapeHTML(program.subtitle || program.description || '')}
-        </p>
-        <div class="card" style="max-width: 600px; padding: 32px;">
-          <h3 style="margin-bottom: 16px;">Roadmap Enrollment</h3>
-          <p style="font-size: 0.9375rem; color: var(--color-muted); margin-bottom: 24px;">
-            Connect with an academic advisor to map your learning goals to this multi-month track.
-          </p>
-          <a href="/contact" class="btn btn-primary btn-pill" data-link>
-            Enquire for Roadmap &rarr;
-          </a>
+        ${renderBreadcrumb([
+          { label: 'Home', href: '/' },
+          { label: 'Programs', href: '/courses#programs' },
+          { label: program.title }
+        ])}
+        <a href="/courses#programs" class="btn btn-ghost btn-sm" style="margin-bottom: 16px;" data-link>&larr; Back to all programs</a>
+
+        <div class="detail-hero-banner ${theme.pattern}" style="background-color: ${theme.softBg}; border-color: ${theme.borderTint}; --track-dot: ${theme.dotColor};">
+          <div class="detail-banner-grid">
+            <div>
+              <span class="rich-card-track-pill" style="--track-accent: ${theme.accent}; --track-border: ${theme.borderTint};">Career Roadmap</span>
+              <h1 style="margin: 14px 0 12px;">${escapeHTML(program.title)}</h1>
+              <p style="font-size: 1.0625rem; color: var(--color-ink); opacity: 0.85; line-height: 1.65; max-width: 720px; margin: 0;">
+                ${escapeHTML(program.description || program.subtitle || '')}
+              </p>
+            </div>
+            <div class="detail-banner-art">${theme.svg}</div>
+          </div>
+
+          <div class="detail-facts-bar">
+            <div class="detail-fact-cell"><div class="detail-fact-label">Duration</div><div class="detail-fact-value">${escapeHTML(program.duration || 'Multi-Month')}</div></div>
+            <div class="detail-fact-cell"><div class="detail-fact-label">Milestones</div><div class="detail-fact-value">${roadmap.length} Months</div></div>
+            <div class="detail-fact-cell"><div class="detail-fact-label">Schedule Modes</div><div class="detail-fact-value">${escapeHTML((program.modes || ['Full-time', 'Weekend']).join(' / '))}</div></div>
+            <div class="detail-fact-cell"><div class="detail-fact-label">Best Suited For</div><div class="detail-fact-value">${escapeHTML((program.target || ['Learners']).slice(0, 2).join(', '))}</div></div>
+          </div>
+        </div>
+
+        <div class="detail-two-col">
+          <div style="display: flex; flex-direction: column; gap: 20px;">
+            <h2 style="margin: 0 0 4px;">Month-by-Month Career Roadmap</h2>
+            ${roadmap.map(m => `
+              <div class="card" style="padding: 24px;">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;">
+                  <span style="font-size: 0.75rem; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 4px 10px; border-radius: 999px;">MONTH ${escapeHTML(String(m.month || ''))}</span>
+                  <h3 style="margin: 0; font-size: 1.125rem; flex: 1;">${escapeHTML(m.label || '')}</h3>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; font-size: 0.9375rem;">
+                  <div>
+                    <strong style="display: block; margin-bottom: 6px;">Skills Covered</strong>
+                    <ul style="margin: 0; padding-left: 18px; color: var(--color-muted);">${(m.skills || []).map(s => `<li>${escapeHTML(s)}</li>`).join('')}</ul>
+                  </div>
+                  <div>
+                    <strong style="display: block; margin-bottom: 6px;">Monthly Projects</strong>
+                    <ul style="margin: 0; padding-left: 18px; color: var(--color-muted);">${(m.projects || []).map(p => `<li>${escapeHTML(p)}</li>`).join('')}</ul>
+                  </div>
+                </div>
+                ${(m.tools || []).length ? `<div class="tool-logo-strip" style="margin-top: 14px;">${m.tools.map(t => getToolBadgeHTML(t)).join('')}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+
+          <aside class="detail-sticky-aside">
+            <div class="card" style="padding: 24px; border-color: var(--primary-border);">
+              <h3 style="margin: 0 0 10px;">Roadmap Admissions</h3>
+              <p style="font-size: 0.9375rem; color: var(--color-muted); line-height: 1.6; margin-bottom: 18px;">
+                ${escapeHTML(program.fee || 'Contact admissions for current batch schedules and counseling.')}
+              </p>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <a href="/contact?program=${encodeURIComponent(program.id)}" class="btn btn-primary btn-pill" style="justify-content: center;" data-link>Enquire for this Roadmap &rarr;</a>
+                <a href="https://wa.me/917708697677?text=${waText}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-pill" style="justify-content: center;">Ask via WhatsApp</a>
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
@@ -553,40 +602,210 @@ function renderProgramDetail(container, slug) {
 
 function renderContact(container) {
   const site = appState.content.site || {};
+  const courses = (appState.content.courses || []).filter(c => c.published !== false);
+  const programs = (appState.content.programs || []).filter(p => p.published !== false);
+  const services = (appState.content.services || []).filter(s => s.published !== false);
+
+  const params = new URLSearchParams(window.location.search);
+  const qCourse = params.get('course') || '';
+  const qProgram = params.get('program') || '';
+  const qService = params.get('service') || '';
+
+  let preselectedInterest = 'Just asking / Need course guidance';
+  if (qCourse) {
+    const found = courses.find(c => c.id === qCourse);
+    if (found) preselectedInterest = `Course: ${found.title}`;
+  } else if (qProgram) {
+    const found = programs.find(p => p.id === qProgram);
+    if (found) preselectedInterest = `Roadmap: ${found.title}`;
+  } else if (qService) {
+    const found = services.find(s => s.id === qService);
+    if (found) preselectedInterest = `Service: ${found.title}`;
+  }
+
+  const interestOptions = [
+    'Just asking / Need course guidance',
+    ...courses.map(c => `Course: ${c.title}`),
+    ...programs.map(p => `Roadmap: ${p.title}`),
+    ...services.map(s => `Service: ${s.title}`)
+  ];
 
   container.innerHTML = `
     <section class="page-top-section">
       <div class="container">
-        <div style="display: grid; grid-template-columns: 1fr; gap: 48px;">
-          <div>
-            <div class="eyebrow">Admissions Office</div>
-            <h1 style="margin: 16px 0 20px;">Get in Touch with Admissions</h1>
-            <p style="font-size: 1.0625rem; color: var(--color-muted); line-height: 1.7; margin-bottom: 32px;">
-              Whether you are planning to join a modular course, an internship, or looking for college collaboration, we welcome your enquiry.
-            </p>
+        ${renderBreadcrumb([{ label: 'Home', href: '/' }, { label: 'Contact & Admissions' }])}
+        <div class="eyebrow">Admissions Office</div>
+        <h1 style="margin: 12px 0 14px;">Get in Touch with Admissions</h1>
+        <p style="font-size: 1.0625rem; color: var(--color-muted); line-height: 1.7; max-width: 720px; margin-bottom: 36px;">
+          Whether you are planning to join a modular course, multi-month career roadmap, internship, or college partnership, submit your enquiry below and receive a tracking reference immediately.
+        </p>
 
-            <div class="card" style="margin-bottom: 24px;">
-              <h3 style="font-size: 1.125rem; margin-bottom: 12px;">Campus Visit &amp; Address</h3>
-              <p style="margin-bottom: 8px;"><strong>Location:</strong> ${escapeHTML(site.address || 'MK Complex, 2nd Floor, K.Pudur, Madurai 625007')}</p>
-              <p style="margin-bottom: 8px;"><strong>Hours:</strong> Mon-Sat, 9:00 AM - 6:00 PM</p>
-              <p style="margin-bottom: 8px;"><strong>Direct Calling:</strong> <a href="tel:+917708697677">+91 77086 97677</a></p>
-              <p style="margin-bottom: 0;"><strong>Email:</strong> <a href="mailto:ist@inovatesolutiontechnology.in">ist@inovatesolutiontechnology.in</a></p>
+        <div class="detail-two-col">
+          <!-- Enquiry Form -->
+          <div class="card" style="padding: 32px;">
+            <h2 style="font-size: 1.375rem; margin: 0 0 8px;">Send an Enquiry</h2>
+            <p style="font-size: 0.9375rem; color: var(--color-muted); margin-bottom: 24px;">We reply within 1 business day (Mon-Sat, 9:00 AM - 6:00 PM IST).</p>
+
+            <div id="enquirySuccessBox" style="display: none; padding: 24px; border-radius: 12px; background: #ecfdf5; border: 1px solid #a7f3d0; margin-bottom: 20px;">
+              <h3 style="color: #065f46; margin: 0 0 8px;">Enquiry Received</h3>
+              <p style="color: #047857; margin: 0 0 10px;">Your admissions reference number is: <strong id="enquiryRefCode" style="font-family: monospace; font-size: 1.125rem;"></strong></p>
+              <p style="color: #065f46; font-size: 0.875rem; margin: 0;">Our advisor team will reach out during your preferred callback window.</p>
             </div>
+
+            <form id="admissionsEnquiryForm" style="display: grid; gap: 18px;">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px;">
+                <div>
+                  <label class="form-label" for="enqName" style="display: block; font-weight: 600; margin-bottom: 6px;">Full Name <span style="color: #dc2626;">*</span></label>
+                  <input type="text" id="enqName" class="form-input" required placeholder="e.g. Karthik Raja" style="width: 100%;">
+                </div>
+                <div>
+                  <label class="form-label" for="enqPhone" style="display: block; font-weight: 600; margin-bottom: 6px;">Phone / WhatsApp <span style="color: #dc2626;">*</span></label>
+                  <input type="tel" id="enqPhone" class="form-input" required placeholder="+91 98421 00000" style="width: 100%;">
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px;">
+                <div>
+                  <label class="form-label" for="enqEmail" style="display: block; font-weight: 600; margin-bottom: 6px;">Email Address <span style="color: #dc2626;">*</span></label>
+                  <input type="email" id="enqEmail" class="form-input" required placeholder="name@example.com" style="width: 100%;">
+                </div>
+                <div>
+                  <label class="form-label" for="enqInterest" style="display: block; font-weight: 600; margin-bottom: 6px;">Course / Offering Interest</label>
+                  <select id="enqInterest" class="form-input" style="width: 100%;">
+                    ${interestOptions.map(opt => `<option value="${escapeHTML(opt)}" ${opt === preselectedInterest ? 'selected' : ''}>${escapeHTML(opt)}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 14px;">
+                <div>
+                  <label class="form-label" for="enqIntent" style="display: block; font-weight: 600; margin-bottom: 6px;">Goal / Inquiry Type</label>
+                  <select id="enqIntent" class="form-input" style="width: 100%;">
+                    <option value="Course enrollment">Course enrollment</option>
+                    <option value="Career transition">Career transition</option>
+                    <option value="Student internship / project">Student internship / project</option>
+                    <option value="College partnership">College partnership</option>
+                    <option value="Campus visit">Campus visit</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" for="enqMode" style="display: block; font-weight: 600; margin-bottom: 6px;">Preferred Mode</label>
+                  <select id="enqMode" class="form-input" style="width: 100%;">
+                    <option value="Hybrid">Hybrid</option>
+                    <option value="Offline">Classroom (Madurai)</option>
+                    <option value="Online">Live Online</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" for="enqBatch" style="display: block; font-weight: 600; margin-bottom: 6px;">Batch Preference</label>
+                  <select id="enqBatch" class="form-input" style="width: 100%;">
+                    <option value="Weekday">Weekday</option>
+                    <option value="Weekend">Weekend</option>
+                    <option value="Flexible">Flexible</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" for="enqCallback" style="display: block; font-weight: 600; margin-bottom: 6px;">Callback Time</label>
+                  <select id="enqCallback" class="form-input" style="width: 100%;">
+                    <option value="Morning (9 AM - 12 PM)">Morning (9 AM - 12 PM)</option>
+                    <option value="Afternoon (12 PM - 3 PM)">Afternoon (12 PM - 3 PM)</option>
+                    <option value="Evening (3 PM - 6 PM)">Evening (3 PM - 6 PM)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="form-label" for="enqNotes" style="display: block; font-weight: 600; margin-bottom: 6px;">Questions or Notes</label>
+                <textarea id="enqNotes" class="form-input" rows="3" placeholder="Tell us your background or questions about the syllabus..." style="width: 100%;"></textarea>
+              </div>
+
+              <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 0.9375rem; color: var(--color-muted); cursor: pointer;">
+                <input type="checkbox" id="enqConsent" required style="margin-top: 4px; width: 18px; height: 18px;">
+                <span>I consent to Inovate Institute of Technology contacting me regarding courses and admissions information.</span>
+              </label>
+
+              <div id="enqErrorMsg" style="display: none; color: #dc2626; font-size: 0.9375rem; font-weight: 600;"></div>
+
+              <button type="submit" id="enqSubmitBtn" class="btn btn-primary btn-pill btn-lg" style="justify-self: start;">
+                Submit Admissions Enquiry &rarr;
+              </button>
+            </form>
           </div>
+
+          <!-- Campus Details Sidebar -->
+          <aside class="detail-sticky-aside">
+            <div class="card" style="padding: 24px;">
+              <h3 style="font-size: 1.125rem; margin: 0 0 14px;">Campus Visit &amp; Address</h3>
+              <p style="margin-bottom: 10px; line-height: 1.5;"><strong>Location:</strong> ${escapeHTML(site.address || 'MK Complex, 2nd Floor, K.Pudur, Madurai 625007')}</p>
+              <p style="margin-bottom: 10px;"><strong>Hours:</strong> Mon-Sat, 9:00 AM - 6:00 PM</p>
+              <p style="margin-bottom: 10px;"><strong>Direct Calling:</strong> <a href="tel:+917708697677">+91 77086 97677</a></p>
+              <p style="margin-bottom: 16px;"><strong>Email:</strong> <a href="mailto:ist@inovatesolutiontechnology.in">ist@inovatesolutiontechnology.in</a></p>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <a href="https://wa.me/917708697677" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-pill" style="justify-content: center;">WhatsApp Admissions</a>
+                ${site.mapUrl ? `<a href="${escapeHTML(site.mapUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="justify-content: center; border: 1px solid var(--color-line);">Open Campus Map &rarr;</a>` : ''}
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
   `;
+
+  const form = document.getElementById('admissionsEnquiryForm');
+  if (form) {
+    // Generate 32-hex-char idempotent request ID per form render
+    const requestId = Array.from(crypto.getRandomValues(new Uint8Array(16)))
+      .map(b => b.toString(16).padStart(2, '0')).join('');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('enqErrorMsg');
+      const btn = document.getElementById('enqSubmitBtn');
+      const successBox = document.getElementById('enquirySuccessBox');
+      errBox.style.display = 'none';
+
+      const payload = {
+        name: document.getElementById('enqName').value.trim(),
+        phone: document.getElementById('enqPhone').value.trim(),
+        email: document.getElementById('enqEmail').value.trim(),
+        interest: document.getElementById('enqInterest').value,
+        intent: document.getElementById('enqIntent').value,
+        mode: document.getElementById('enqMode').value,
+        batch: document.getElementById('enqBatch').value,
+        callback: document.getElementById('enqCallback').value,
+        notes: document.getElementById('enqNotes').value.trim(),
+        consent: document.getElementById('enqConsent').checked,
+        requestId
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+      try {
+        const res = await api.submitEnquiry(payload);
+        document.getElementById('enquiryRefCode').textContent = res.reference;
+        successBox.style.display = 'block';
+        form.reset();
+        showToast(`Enquiry submitted (${res.reference})`, 'success');
+      } catch (err) {
+        errBox.textContent = err.message || 'Please check your contact fields and consent.';
+        errBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Submit Admissions Enquiry &rarr;';
+      }
+    });
+  }
 }
 
 function renderVerifyCertificate(container) {
   container.innerHTML = `
     <section class="page-top-section">
-      <div class="container" style="text-align: center; max-width: 680px;">
+      <div class="container" style="max-width: 720px;">
+        ${renderBreadcrumb([{ label: 'Home', href: '/' }, { label: 'Verify Certificate' }])}
         <div class="eyebrow">Certificate Centre</div>
-        <h1 style="margin: 16px 0 20px;">Verify Certificate</h1>
+        <h1 style="margin: 12px 0 20px;">Verify Certificate</h1>
         <p style="font-size: 1.0625rem; color: var(--color-muted); line-height: 1.7; margin-bottom: 32px;">
-          Certificate credentials and credentials issued for technical training and internships are officially verified through the Inovate Solution Technology certificate verification portal.
+          Credentials issued for technical training and internships are officially verified through the Inovate Solution Technology certificate verification portal.
         </p>
         <div class="card" style="padding: 40px; text-align: center;">
           <h3 style="margin-bottom: 12px;">Official Verification Portal</h3>
@@ -607,8 +826,9 @@ function renderLegal(container, type) {
   container.innerHTML = `
     <section class="page-top-section">
       <div class="container" style="max-width: 800px;">
+        ${renderBreadcrumb([{ label: 'Home', href: '/' }, { label: isPrivacy ? 'Privacy Policy' : 'Terms & Conditions' }])}
         <div class="eyebrow">Legal Notice</div>
-        <h1 style="margin: 16px 0 24px;">${isPrivacy ? 'Privacy Policy' : 'Terms & Conditions'}</h1>
+        <h1 style="margin: 12px 0 24px;">${isPrivacy ? 'Privacy Policy' : 'Terms & Conditions'}</h1>
         <div class="card" style="padding: 32px; line-height: 1.7;">
           <p>This policy outlines the terms and data handling standards for Inovate Institute of Technology, the education wing of Inovate Solution Technology, Madurai, India.</p>
           <p style="margin-top: 16px;">We collect personal contact details (such as your name, email, and phone number) exclusively when you submit an enquiry form or register for course consultations. We use this information solely to respond to your specific request.</p>
@@ -640,7 +860,7 @@ async function handleAdminRoute(container, subview = 'dashboard') {
           await api.logout();
         } catch (_) {}
         currentAdminUser = null;
-        renderAdminLogin(container, 'You have been signed out successfully.', true);
+        renderAdminLogin(container, 'You have been signed out successfully.', true, subview);
       });
       return;
     }
@@ -649,54 +869,63 @@ async function handleAdminRoute(container, subview = 'dashboard') {
   }
 
   // Not authenticated: render the login form
-  renderAdminLogin(container);
+  renderAdminLogin(container, '', false, subview);
 }
 
-function renderAdminLogin(container, initialMsg = '', isSuccess = false) {
+function renderAdminLogin(container, initialMsg = '', isSuccess = false, targetSubview = 'dashboard') {
   container.innerHTML = `
     <section class="page-top-section">
       <div class="container" style="max-width: 480px;">
-        <div class="card" style="padding: 40px; box-shadow: var(--shadow-md);">
+        <div class="card" style="padding: 36px 34px; box-shadow: var(--shadow-md);">
           <div class="eyebrow" style="margin-bottom: 12px;">Staff Portal</div>
-          <h2 style="margin: 0 0 12px; font-size: 1.5rem;">Staff Sign In</h2>
-          <p style="color: var(--color-muted); font-size: 0.9375rem; margin-bottom: 24px; line-height: 1.5;">
-            Sign in with administrator credentials to review enquiries, update lead statuses, and manage course offerings.
+          <h2 style="margin: 0 0 10px; font-size: 1.5rem;">Staff Sign In</h2>
+          <p style="color: var(--color-muted); font-size: 0.9375rem; margin-bottom: 22px; line-height: 1.5;">
+            Sign in with your staff account or administrator credentials to access admissions enquiries, course management, and settings.
           </p>
 
           <form id="adminLoginForm">
+            <div class="form-group" style="margin-bottom: 16px;">
+              <label class="form-label" for="adminUsernameInput" style="display: block; font-weight: 600; margin-bottom: 6px;">Staff Username</label>
+              <input type="text" id="adminUsernameInput" name="username" class="form-input" value="admin" placeholder="e.g. admin" autocomplete="username" style="width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid var(--color-line);">
+            </div>
             <div class="form-group" style="margin-bottom: 20px;">
-              <label class="form-label" for="adminPasswordInput" style="display: block; font-weight: 600; margin-bottom: 8px;">Administrator Password</label>
-              <input type="password" id="adminPasswordInput" class="form-input" required placeholder="Enter administrator password" autocomplete="current-password" style="width: 100%; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--color-line);">
+              <label class="form-label" for="adminPasswordInput" style="display: block; font-weight: 600; margin-bottom: 6px;">Password</label>
+              <input type="password" id="adminPasswordInput" name="password" class="form-input" required placeholder="Enter password" autocomplete="current-password" style="width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid var(--color-line);">
             </div>
             <button type="submit" id="adminLoginSubmitBtn" class="btn btn-primary btn-pill" style="width: 100%; padding: 12px; justify-content: center;">
-              Sign In to Admissions Inbox &rarr;
+              Sign In to Staff Portal &rarr;
             </button>
           </form>
 
-          <div id="loginFeedback" style="margin-top: 16px; font-size: 0.875rem; line-height: 1.5; ${initialMsg ? (isSuccess ? 'color: #059669;' : 'color: #dc2626;') : ''}">
+          <div id="loginFeedback" role="status" aria-live="polite" style="margin-top: 16px; font-size: 0.875rem; line-height: 1.5; ${initialMsg ? (isSuccess ? 'color: #059669;' : 'color: #dc2626;') : ''}">
             ${initialMsg ? escapeHTML(initialMsg) : ''}
           </div>
 
-          <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--color-line); font-size: 0.8125rem; color: var(--color-muted); line-height: 1.6;">
-            <strong>Security Notice:</strong> Staff sessions automatically expire after 8 hours of inactivity. Maximum 5 failed sign-in attempts before a 10-minute cooldown.
+          <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--color-line); font-size: 0.8125rem; color: var(--color-muted); line-height: 1.6;">
+            <strong>Security Notice:</strong> Sessions expire automatically after 8 hours of inactivity. Maximum 10 failed sign-in attempts before a 10-minute cooldown.
           </div>
         </div>
       </div>
     </section>
   `;
 
+  const pwInput = document.getElementById('adminPasswordInput');
+  const pwController = enhancePasswordField(pwInput);
+
   const form = document.getElementById('adminLoginForm');
   if (form) {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const input = document.getElementById('adminPasswordInput');
+      if (pwController) pwController.hideNow();
+      const userEl = document.getElementById('adminUsernameInput');
       const feedback = document.getElementById('loginFeedback');
       const btn = document.getElementById('adminLoginSubmitBtn');
-      if (!input || !feedback) return;
+      if (!pwInput || !feedback) return;
 
-      const password = input.value.trim();
+      const username = (userEl ? userEl.value.trim() : '') || 'admin';
+      const password = pwInput.value;
       if (!password) {
-        feedback.textContent = 'Please enter administrator password.';
+        feedback.textContent = 'Please enter your password.';
         feedback.style.color = '#dc2626';
         return;
       }
@@ -709,31 +938,31 @@ function renderAdminLogin(container, initialMsg = '', isSuccess = false) {
       }
 
       try {
-        const res = await api.login(password);
+        const res = await api.login(password, username);
         feedback.textContent = 'Authenticated. Loading workspace...';
         feedback.style.color = '#059669';
-        currentAdminUser = res.user || { username: 'admin', role: 'admin', name: 'Administrator' };
+        currentAdminUser = res.user || { username, role: 'admin', name: 'Administrator' };
 
         setTimeout(() => {
-          mountAdminWorkspace(container, currentAdminUser, 'dashboard', async () => {
+          mountAdminWorkspace(container, currentAdminUser, targetSubview, async () => {
             try {
               await api.logout();
             } catch (_) {}
             currentAdminUser = null;
-            renderAdminLogin(container, 'You have been signed out successfully.', true);
+            renderAdminLogin(container, 'You have been signed out successfully.', true, targetSubview);
           });
-        }, 200);
+        }, 150);
       } catch (err) {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'Sign In to Admissions Inbox →';
+          btn.textContent = 'Sign In to Staff Portal →';
         }
         let msg = err.message || 'Login failed';
-        if (msg.includes('401') || msg.toLowerCase().includes('incorrect') || msg.toLowerCase().includes('invalid')) {
-          msg = 'Incorrect administrator password. Please try again.';
-        } else if (msg.includes('429') || msg.toLowerCase().includes('too many') || msg.toLowerCase().includes('locked')) {
+        if (err.status === 401 || msg.includes('401') || msg.toLowerCase().includes('incorrect') || msg.toLowerCase().includes('invalid')) {
+          msg = 'Incorrect username or password. Please try again.';
+        } else if (err.status === 429 || msg.includes('429') || msg.toLowerCase().includes('too many') || msg.toLowerCase().includes('locked')) {
           msg = 'Too many failed login attempts. Temporarily locked out for 10 minutes.';
-        } else if (msg.includes('503') || msg.toLowerCase().includes('configured') || msg.toLowerCase().includes('12')) {
+        } else if (err.status === 503 || msg.includes('503') || msg.toLowerCase().includes('configured') || msg.includes('12')) {
           msg = 'Server configuration required: INSTITUTE_ADMIN_PASSWORD is missing or shorter than 12 characters.';
         }
         feedback.textContent = msg;
@@ -748,86 +977,139 @@ function renderAdmin(container) {
 }
 
 function renderServices(container) {
-  const services = appState.content.services || [];
+  const services = (appState.content.services || []).filter(s => s.published !== false);
   container.innerHTML = `
     <section class="page-top-section">
       <div class="container">
+        ${renderBreadcrumb([{ label: 'Home', href: '/' }, { label: 'Services & Offerings' }])}
         <div class="eyebrow">Industry Offerings</div>
-        <h1 style="margin: 16px 0 16px;">Education Services &amp; Offerings</h1>
-        <p style="font-size: 1.125rem; max-width: 720px; color: var(--color-muted); margin-bottom: 48px;">
+        <h1 style="margin: 12px 0 14px;">Education Services &amp; Offerings</h1>
+        <p style="font-size: 1.0625rem; max-width: 720px; color: var(--color-muted); margin-bottom: 36px; line-height: 1.65;">
           Practical engineering education services designed for students, engineering colleges, and working professionals.
         </p>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;">
-          ${services.map(s => `
-            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
-              <div>
-                <div style="margin-bottom: 8px;">
-                  <span class="tag">${escapeHTML(s.category || 'Education')}</span>
-                </div>
-                <h3 style="font-size: 1.25rem; margin-bottom: 8px;">${escapeHTML(s.title)}</h3>
-                <p style="font-size: 0.9375rem; color: var(--color-muted); line-height: 1.5; margin-bottom: 20px;">
-                  ${escapeHTML(s.shortDesc || '')}
-                </p>
-              </div>
-              <a href="/services/${s.id}" class="btn btn-secondary btn-sm btn-pill" style="align-self: flex-start;" data-link>
-                Explore Service &rarr;
-              </a>
-            </div>
-          `).join('')}
+        <div id="servicesCatalogGrid" class="catalog-grid">
+          ${services.map((s, idx) => renderServiceCard(s, idx)).join('')}
         </div>
       </div>
     </section>
   `;
+  const grid = document.getElementById('servicesCatalogGrid');
+  attachClickableCards(grid);
+  if (grid) grid.querySelectorAll('[data-reveal]').forEach(el => el.classList.add('is-revealed'));
 }
 
 function renderServiceDetail(container, slug) {
-  const service = (appState.content.services || []).find(s => s.id === slug) || {
-    id: slug,
-    title: slug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-    shortDesc: 'Comprehensive technology training and mentorship offering.',
-    category: 'Education'
-  };
+  const services = (appState.content.services || []).filter(s => s.published !== false);
+  const service = services.find(s => s.id === slug);
+  if (!service) {
+    render404(container);
+    return;
+  }
+
+  const theme = getTrackTheme({ category: service.category || 'Full Stack', id: service.id, title: service.title });
+  const related = services.filter(s => s.id !== service.id).slice(0, 3);
 
   container.innerHTML = `
     <section class="page-top-section">
-      <div class="container" style="max-width: 800px;">
-        <a href="/services" class="btn btn-ghost btn-sm" style="margin-bottom: 24px;" data-link>&larr; Back to all services</a>
-        <div class="eyebrow">${escapeHTML(service.category || 'Education Service')}</div>
-        <h1 style="margin: 16px 0 16px;">${escapeHTML(service.title)}</h1>
-        <p style="font-size: 1.125rem; color: var(--color-muted); line-height: 1.7; margin-bottom: 32px;">
-          ${escapeHTML(service.shortDesc || '')}
-        </p>
-        <div class="card" style="background: var(--primary-soft-2); border-color: var(--primary-border); padding: 32px; margin-bottom: 32px;">
-          <h3 style="margin-bottom: 12px; color: var(--primary);">How It Works</h3>
-          <p style="margin-bottom: 24px; color: var(--color-muted); line-height: 1.6;">
-            Delivered by practising software engineers from Inovate Solution Technology. Contact admissions for current schedules, batch requirements, and institutional collaboration details.
-          </p>
-          <a href="/contact?service=${service.id}" class="btn btn-primary btn-pill" data-link>
-            Enquire About This Service &rarr;
-          </a>
+      <div class="container">
+        ${renderBreadcrumb([
+          { label: 'Home', href: '/' },
+          { label: 'Services', href: '/services' },
+          { label: service.title }
+        ])}
+        <a href="/services" class="btn btn-ghost btn-sm" style="margin-bottom: 16px;" data-link>&larr; Back to all services</a>
+
+        <div class="detail-hero-banner ${theme.pattern}" style="background-color: ${theme.softBg}; border-color: ${theme.borderTint}; --track-dot: ${theme.dotColor};">
+          <div class="detail-banner-grid">
+            <div>
+              <span class="rich-card-track-pill" style="--track-accent: ${theme.accent}; --track-border: ${theme.borderTint};">${escapeHTML(service.category || 'Education Service')}</span>
+              <h1 style="margin: 14px 0 12px;">${escapeHTML(service.title)}</h1>
+              <p style="font-size: 1.0625rem; color: var(--color-ink); opacity: 0.85; line-height: 1.65; max-width: 720px; margin: 0;">
+                ${escapeHTML(service.shortDesc || '')}
+              </p>
+            </div>
+            <div class="detail-banner-art">${theme.svg}</div>
+          </div>
         </div>
+
+        <div class="detail-two-col">
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            <div class="card" style="padding: 28px;">
+              <h2 style="font-size: 1.375rem; margin-bottom: 12px;">How This Offering Works</h2>
+              <p style="color: var(--color-muted); line-height: 1.7; margin-bottom: 16px;">
+                Delivered directly by practising software engineers from Inovate Solution Technology in Madurai and online. Programs are tailored to current institutional requirements, practical project deliverables, and measurable coding reviews.
+              </p>
+              <ul style="margin: 0; padding-left: 20px; color: var(--color-muted); line-height: 1.8;">
+                <li>Structured milestone schedule aligned with learner or college semester timelines</li>
+                <li>Hands-on engineering exercises using modern software repositories and workflows</li>
+                <li>Direct mentorship, code reviews, and completion feedback from IST engineers</li>
+              </ul>
+            </div>
+          </div>
+
+          <aside class="detail-sticky-aside">
+            <div class="card" style="padding: 24px; border-color: var(--primary-border);">
+              <h3 style="margin: 0 0 10px;">Request This Offering</h3>
+              <p style="font-size: 0.9375rem; color: var(--color-muted); line-height: 1.6; margin-bottom: 18px;">
+                Discuss schedules, batch formats, or institutional MoU options with our coordinators.
+              </p>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <a href="/contact?service=${encodeURIComponent(service.id)}" class="btn btn-primary btn-pill" style="justify-content: center;" data-link>
+                  Enquire About This Service &rarr;
+                </a>
+                <a href="tel:+917708697677" class="btn btn-secondary btn-pill" style="justify-content: center;">Call +91 77086 97677</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        ${related.length ? `
+          <div style="margin-top: 56px;">
+            <h2 style="margin-bottom: 20px;">Other Education Offerings</h2>
+            <div id="relatedServicesGrid" class="catalog-grid">
+              ${related.map((rs, idx) => renderServiceCard(rs, idx)).join('')}
+            </div>
+          </div>
+        ` : ''}
       </div>
     </section>
   `;
+  const relGrid = document.getElementById('relatedServicesGrid');
+  attachClickableCards(relGrid);
+  if (relGrid) relGrid.querySelectorAll('[data-reveal]').forEach(el => el.classList.add('is-revealed'));
 }
 
 function renderFAQ(container) {
-  const faqs = appState.content.faqs || appState.content.contactFAQs || [];
+  const generalFaqs = (appState.content.faqs || []).map(f => ({ ...f, cat: f.faqCategory || 'General & Courses' }));
+  const contactFaqs = (appState.content.contactFAQs || []).map(f => ({ ...f, cat: f.faqCategory || 'Admissions & Visits' }));
+  const allFaqs = [...generalFaqs, ...contactFaqs];
+
   container.innerHTML = `
     <section class="page-top-section">
-      <div class="container" style="max-width: 800px;">
+      <div class="container" style="max-width: 820px;">
+        ${renderBreadcrumb([{ label: 'Home', href: '/' }, { label: 'Frequently Asked Questions' }])}
         <div class="eyebrow">Help &amp; Answers</div>
-        <h1 style="margin: 16px 0 16px;">Frequently Asked Questions</h1>
-        <p style="font-size: 1.125rem; color: var(--color-muted); margin-bottom: 40px;">
+        <h1 style="margin: 12px 0 14px;">Frequently Asked Questions</h1>
+        <p style="font-size: 1.0625rem; color: var(--color-muted); margin-bottom: 36px;">
           Honest answers to common questions about courses, admissions, learning modes, fees, and campus visits.
         </p>
 
-        <div style="display: flex; flex-direction: column; gap: 16px;">
-          ${faqs.map((f, idx) => `
-            <div class="card" style="padding: 24px;">
-              <h3 style="font-size: 1.125rem; margin-bottom: 8px; color: var(--color-ink);">${escapeHTML(f.q)}</h3>
-              <p style="font-size: 0.9375rem; color: var(--color-muted); line-height: 1.6;">${escapeHTML(f.a)}</p>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          ${allFaqs.map((f, idx) => `
+            <div class="accordion-item ${idx === 0 ? 'is-open' : ''}">
+              <button type="button" class="accordion-trigger" aria-expanded="${idx === 0 ? 'true' : 'false'}">
+                <span>
+                  <span style="display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 2px 8px; border-radius: 4px; margin-right: 10px;">
+                    ${escapeHTML(f.cat)}
+                  </span>
+                  ${escapeHTML(f.q)}
+                </span>
+                <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="accordion-body">
+                <p style="margin: 14px 0 0; font-size: 0.9375rem; color: var(--color-muted); line-height: 1.65;">${escapeHTML(f.a)}</p>
+              </div>
             </div>
           `).join('')}
         </div>
@@ -840,27 +1122,63 @@ function renderFAQ(container) {
       </div>
     </section>
   `;
+
+  container.querySelectorAll('.accordion-trigger').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.accordion-item');
+      const isOpen = item.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(isOpen));
+    });
+  });
 }
 
 function renderWhyIST(container) {
   const whyPoints = appState.content.whyUsPoints || [];
+  const selfVsUs = appState.content.selfVsUs || [];
   container.innerHTML = `
     <section class="page-top-section">
-      <div class="container" style="max-width: 860px;">
+      <div class="container" style="max-width: 920px;">
+        ${renderBreadcrumb([{ label: 'Home', href: '/' }, { label: 'Why IST Academy' }])}
         <div class="eyebrow">Practical Difference</div>
-        <h1 style="margin: 16px 0 16px;">Why Choose IST Academy</h1>
-        <p style="font-size: 1.125rem; color: var(--color-muted); line-height: 1.7; margin-bottom: 48px;">
+        <h1 style="margin: 12px 0 14px;">Why Choose IST Academy</h1>
+        <p style="font-size: 1.0625rem; color: var(--color-muted); line-height: 1.7; margin-bottom: 40px;">
           We bridge academic education and professional software engineering through direct project implementation, line-by-line code reviews, and mentorship by practising engineers.
         </p>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; margin-bottom: 48px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; margin-bottom: 48px;">
           ${whyPoints.map(p => `
-            <div class="card">
+            <div class="card" style="padding: 24px;">
               <h3 style="font-size: 1.1875rem; color: var(--primary); margin-bottom: 8px;">${escapeHTML(p.title || p.heading || '')}</h3>
-              <p style="font-size: 0.9375rem; color: var(--color-muted); line-height: 1.6;">${escapeHTML(p.desc || p.description || p.text || '')}</p>
+              <p style="font-size: 0.9375rem; color: var(--color-muted); line-height: 1.6; margin: 0;">${escapeHTML(p.desc || p.description || p.text || '')}</p>
             </div>
           `).join('')}
         </div>
+
+        ${selfVsUs.length ? `
+          <div class="card" style="padding: 28px; margin-bottom: 48px;">
+            <h2 style="font-size: 1.375rem; margin: 0 0 18px;">Self-Study vs. Mentored Engineering at IST</h2>
+            <div style="overflow-x: auto;">
+              <table style="width: 100%; border-collapse: collapse; font-size: 0.9375rem;">
+                <thead>
+                  <tr style="border-bottom: 2px solid var(--color-line); text-align: left;">
+                    <th style="padding: 10px 12px; color: var(--color-muted);">Aspect</th>
+                    <th style="padding: 10px 12px; color: var(--color-muted);">Self-Paced Alone</th>
+                    <th style="padding: 10px 12px; color: var(--primary);">IST Academy</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${selfVsUs.map(row => `
+                    <tr style="border-bottom: 1px solid var(--color-line);">
+                      <td style="padding: 12px; font-weight: 600;">${escapeHTML(row.aspect || '')}</td>
+                      <td style="padding: 12px; color: var(--color-muted);">${escapeHTML(row.self || '')}</td>
+                      <td style="padding: 12px; font-weight: 500; color: var(--color-ink);">${escapeHTML(row.us || '')}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : ''}
 
         <div style="text-align: center;">
           <a href="/courses" class="btn btn-primary btn-pill btn-lg" data-link>Explore Our Courses &rarr;</a>

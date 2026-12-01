@@ -18,13 +18,15 @@ class WebsiteTests(unittest.TestCase):
         self.password = os.urandom(16).hex()
         config = patch.dict(os.environ, {
             'INSTITUTE_DB': os.path.join(temp.name, 'site.sqlite3'),
+            'INSTITUTE_UPLOADS': os.path.join(temp.name, 'uploads'),
             'INSTITUTE_ADMIN_PASSWORD': self.password
         })
         config.start()
         self.addCleanup(config.stop)
         self.cookie = ''
+        self.csrf_token = ''
 
-    def request(self, path, method='GET', data=None):
+    def request(self, path, method='GET', data=None, include_csrf=True):
         body = json.dumps(data).encode('utf-8') if data is not None else b''
         env = {
             'PATH_INFO': path,
@@ -34,19 +36,29 @@ class WebsiteTests(unittest.TestCase):
             'wsgi.input': io.BytesIO(body),
             'HTTP_COOKIE': self.cookie
         }
+        if include_csrf and self.csrf_token:
+            env['HTTP_X_CSRF_TOKEN'] = self.csrf_token
         received = []
         payload = b''.join(app.application(env, lambda s, h: received.extend((s, dict(h)))))
         headers_dict = received[1] if len(received) > 1 else {}
         if 'Set-Cookie' in headers_dict:
             self.cookie = headers_dict['Set-Cookie'].split(';')[0]
         status_code = int(received[0][:3])
-        if path.startswith('/api/'):
-            return status_code, json.loads(payload.decode('utf-8'))
+        ctype = headers_dict.get('Content-Type', '')
+        if path.startswith('/api/') and 'application/json' in ctype:
+            parsed = json.loads(payload.decode('utf-8'))
+            if isinstance(parsed, dict) and parsed.get('csrfToken'):
+                self.csrf_token = parsed['csrfToken']
+            return status_code, parsed
         return status_code, payload, headers_dict
 
-    def login(self):
-        status, res = self.request('/api/login', 'POST', {'password': self.password})
+    def login(self, username='', password=None):
+        payload = {'password': password or self.password}
+        if username:
+            payload['username'] = username
+        status, res = self.request('/api/login', 'POST', payload, include_csrf=False)
         self.assertEqual(status, 200)
+        return res
 
     def test_assets_and_catalogue(self):
         # Legacy static assets
@@ -295,8 +307,125 @@ class WebsiteTests(unittest.TestCase):
         # 9. Logout clears session and removes cookie
         status, res = self.request('/api/logout', 'POST', {})
         self.assertEqual(status, 200)
+        self.csrf_token = ''
         status, session = self.request('/api/admin/session')
         self.assertEqual(status, 401)
+
+    def test_crud_csrf_rbac_media_trash_and_backup(self):
+        self.login()
+        content = self.request('/api/content')[1]
+        ver = content['version']
+
+        # 1. CSRF check: admin mutation without CSRF header must fail with 403
+        st_nocsrf, res_nocsrf = self.request('/api/admin/users', 'POST', {
+            'username': 'shouldfail', 'name': 'No CSRF', 'role': 'counselor', 'password': 'ValidPassword-2026'
+        }, include_csrf=False)
+        self.assertEqual(st_nocsrf, 403)
+
+        # 2. Course Create -> Read -> Update -> Soft Delete -> Restore
+        new_course = copy.deepcopy(content['data']['courses'][0])
+        new_course.update(id='rust-systems', title='Rust Systems Track', shortDesc='Build fast systems software in Rust.')
+        st, res = self.request('/api/admin/content/item', 'POST', {'section': 'courses', 'item': new_course, 'version': ver})
+        self.assertEqual(st, 200)
+        ver = res['version']
+        self.assertTrue(any(c['id'] == 'rust-systems' for c in res['data']['courses']))
+
+        # Update
+        new_course['title'] = 'Rust Systems Updated'
+        st, res = self.request('/api/admin/content/item', 'PUT', {'section': 'courses', 'item': new_course, 'version': ver})
+        self.assertEqual(st, 200)
+        ver = res['version']
+        self.assertEqual([c['title'] for c in res['data']['courses'] if c['id'] == 'rust-systems'][0], 'Rust Systems Updated')
+
+        # Soft Delete -> Trash + Undo Restore
+        st, res = self.request('/api/admin/content/item', 'DELETE', {'section': 'courses', 'id': 'rust-systems', 'version': ver})
+        self.assertEqual(st, 200)
+        ver = res['version']
+        trash_id = res['trashId']
+        self.assertFalse(any(c['id'] == 'rust-systems' for c in res['data']['courses']))
+
+        st, res = self.request('/api/admin/restore', 'POST', {'trashId': trash_id})
+        self.assertEqual(st, 200)
+        ver = res['version']
+        self.assertTrue(any(c['id'] == 'rust-systems' for c in res['data']['courses']))
+
+        # Services, Testimonials, Team, FAQs create/delete checks
+        st, res = self.request('/api/admin/content/item', 'POST', {
+            'section': 'faqs',
+            'item': {'q': 'Test FAQ?', 'a': 'Yes, verified answer.', 'faqCategory': 'General'},
+            'version': ver
+        })
+        self.assertEqual(st, 200)
+        ver = res['version']
+
+        # 3. Media Upload -> Serving -> Delete
+        import base64
+        tiny_png = base64.b64encode(b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR').decode('ascii')
+        st, m_res = self.request('/api/admin/media', 'POST', {
+            'filename': 'flyer.png', 'title': 'Workshop Flyer', 'altText': 'Flyer image', 'contentBase64': tiny_png
+        })
+        self.assertEqual(st, 200)
+        up_url = m_res['item']['url']
+        st_up, body_up, h_up = self.request(up_url)
+        self.assertEqual(st_up, 200)
+        self.assertIn('image/png', h_up.get('Content-Type', ''))
+
+        st, _ = self.request('/api/admin/media', 'DELETE', {'id': m_res['item']['id']})
+        self.assertEqual(st, 200)
+
+        # 4. Enquiries CSV & Backups (Admin)
+        self.request('/api/enquiries', 'POST', {
+            'name': 'CSV Student', 'email': 'csv@example.com', 'phone': '+91 98421 55555',
+            'interest': 'Python', 'intent': 'Course', 'mode': 'Hybrid', 'batch': 'Weekend',
+            'callback': 'Morning', 'notes': 'CSV note', 'consent': True, 'requestId': 'a' * 32
+        })
+        st_csv, csv_body, csv_hdrs = self.request('/api/admin/enquiries/csv')
+        self.assertEqual(st_csv, 200)
+        self.assertIn('text/csv', csv_hdrs.get('Content-Type', ''))
+        self.assertIn('CSV Student', csv_body.decode('utf-8'))
+
+        st_jb, jb_data = self.request('/api/admin/backup/json')
+        self.assertEqual(st_jb, 200)
+        self.assertIn('contentVersion', jb_data)
+
+        st_db, db_body, _ = self.request('/api/admin/backup/db')
+        self.assertEqual(st_db, 200)
+        self.assertTrue(db_body.startswith(b'SQLite format 3'))
+
+        # 5. Create Counselor & Editor Users + RBAC Enforcement (403 checks)
+        st, _ = self.request('/api/admin/users', 'POST', {
+            'username': 'counselor1', 'name': 'Ravi Counselor', 'role': 'counselor', 'password': 'Counselor-Pass-2026'
+        })
+        self.assertEqual(st, 200)
+        st, _ = self.request('/api/admin/users', 'POST', {
+            'username': 'editor1', 'name': 'Meena Editor', 'role': 'editor', 'password': 'Editor-Pass-2026'
+        })
+        self.assertEqual(st, 200)
+
+        # Sign in as Counselor -> Allowed: inbox & CSV; Forbidden (403): content edit, users, DB backup, delete enquiry
+        self.request('/api/logout', 'POST', {})
+        self.login(username='counselor1', password='Counselor-Pass-2026')
+        self.assertEqual(self.request('/api/inbox')[0], 200)
+        self.assertEqual(self.request('/api/admin/enquiries/csv')[0], 200)
+        self.assertEqual(self.request('/api/admin/users')[0], 403)
+        self.assertEqual(self.request('/api/admin/backup/db')[0], 403)
+        self.assertEqual(self.request('/api/admin/content/item', 'POST', {'section': 'courses', 'item': new_course, 'version': ver})[0], 403)
+
+        # Sign in as Editor -> Allowed: courses CRUD; Forbidden (403): inbox, users, site settings, DB backup
+        self.request('/api/logout', 'POST', {})
+        self.login(username='editor1', password='Editor-Pass-2026')
+        self.assertEqual(self.request('/api/inbox')[0], 403)
+        self.assertEqual(self.request('/api/admin/users')[0], 403)
+        self.assertEqual(self.request('/api/admin/backup/db')[0], 403)
+        self.assertEqual(self.request('/api/content', 'PUT', {'section': 'site', 'value': content['data']['site'], 'version': ver})[0], 403)
+        self.assertEqual(self.request('/api/admin/media')[0], 200)
+
+        # 6. Cache-busting verification: BUILD_ID in HTML shell & no-store header in dev
+        st_shell, html_bytes, shell_hdrs = self.request('/')
+        self.assertEqual(st_shell, 200)
+        html_str = html_bytes.decode('utf-8')
+        self.assertIn('ist-build-id', html_str)
+        self.assertIn('no-store', shell_hdrs.get('Cache-Control', ''))
 
 if __name__ == '__main__':
     unittest.main()
