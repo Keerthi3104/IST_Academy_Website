@@ -398,7 +398,7 @@ export function renderServiceCard(service, idx = 0) {
         <div class="rich-card-meta-row">
           <span class="rich-card-meta-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            Practising engineer mentors
+            ${Array.isArray(service.syllabus) && service.syllabus.length ? `${service.syllabus.length} Delivery Stages` : 'Practising engineer mentors'}
           </span>
         </div>
       </div>
@@ -450,10 +450,10 @@ export function renderCoursesPageContent(container, appState, initRevealsCb) {
     <section class="page-top-section">
       <div class="container">
         ${renderBreadcrumb([{ label: 'Home', href: '/' }, { label: 'Courses & Tracks' }])}
-        <div class="eyebrow">Curriculum Catalogue</div>
-        <h1 style="margin: 12px 0 12px;">${escapeHTML(copy.coursesTitle || 'Courses & Career Tracks')}</h1>
+        <div class="eyebrow">Curriculum Overview</div>
+        <h1 style="margin: 12px 0 12px;">${escapeHTML(copy.coursesTitle || 'Technical Curriculum & Specializations')}</h1>
         <p style="font-size: 1.0625rem; max-width: 720px; color: var(--color-muted); line-height: 1.65;">
-          ${escapeHTML(copy.coursesIntro || 'Modular technology courses and multi-month career roadmaps designed around real software engineering practice.')}
+          ${escapeHTML(copy.coursesIntro || 'Evaluate our modular engineering tracks, core technology stacks, and week-by-week competency milestones.')}
         </p>
 
         <div class="catalog-quick-facts">
@@ -536,11 +536,11 @@ export function renderCoursesPageContent(container, appState, initRevealsCb) {
         <div id="coursesCatalogGrid" class="catalog-grid"></div>
 
         <!-- Multi-Month Career Roadmaps -->
-        <div id="programs" style="margin-top: 72px; scroll-margin-top: 100px;">
+        <div id="programs" style="margin-top: 72px; scroll-margin-top: var(--sticky-top, 84px);">
           <div class="eyebrow">Structured Tracks</div>
-          <h2 style="margin: 12px 0 12px;">${escapeHTML(copy.programsTitle || 'Career Roadmaps (Programs)')}</h2>
+          <h2 style="margin: 12px 0 12px;">${escapeHTML(copy.programsTitle || 'Structured Career & Placement Tracks')}</h2>
           <p style="font-size: 1rem; max-width: 680px; color: var(--color-muted); margin-bottom: 28px;">
-            ${escapeHTML(copy.programsIntro || 'Multi-month guided pathways combining foundations, production projects, and placement preparation.')}
+            ${escapeHTML(copy.programsIntro || 'End-to-end engineering roadmaps combining architectural foundations, production capstone delivery, and technical interview readiness.')}
           </p>
           <div id="programsCatalogGrid" class="catalog-grid">
             ${programs.map((p, idx) => renderProgramCard(p, idx)).join('')}
@@ -854,8 +854,8 @@ export function renderCourseDetailPage(container, appState, slug, initRevealsCb)
             <div class="card" style="padding: 28px;">
               <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px;">
                 <div>
-                  <h2 style="font-size: 1.375rem; margin: 0;">Week-by-Week Syllabus</h2>
-                  <p style="font-size: 0.875rem; color: var(--color-muted); margin: 4px 0 0;">Click any module to expand topics covered</p>
+                  <h2 style="font-size: 1.375rem; margin: 0;">5-Stage &amp; Week-by-Week Syllabus</h2>
+                  <p style="font-size: 0.875rem; color: var(--color-muted); margin: 4px 0 0;">Click any stage to expand week-by-week topics covered</p>
                 </div>
                 <button type="button" id="toggleAllSyllabusBtn" class="btn btn-secondary btn-sm">Expand all</button>
               </div>
@@ -863,18 +863,39 @@ export function renderCourseDetailPage(container, appState, slug, initRevealsCb)
                 ${syllabus.map((mod, idx) => `
                   <div class="accordion-item ${idx === 0 ? 'is-open' : ''}">
                     <button type="button" class="accordion-trigger" aria-expanded="${idx === 0 ? 'true' : 'false'}">
-                      <span>
-                        <span style="display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 2px 8px; border-radius: 4px; margin-right: 10px;">
+                      <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; text-align: left;">
+                        ${mod.stage ? `
+                          <span style="display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--color-ink); background: #e2e8f0; padding: 2px 9px; border-radius: 999px;">
+                            ${escapeHTML(mod.stage)}
+                          </span>
+                        ` : ''}
+                        <span style="display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 2px 8px; border-radius: 4px;">
                           ${escapeHTML(mod.week || `Module ${idx + 1}`)}
                         </span>
-                        ${escapeHTML(mod.topic)}
+                        <span>${escapeHTML(mod.topic)}</span>
                       </span>
                       <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                     </button>
                     <div class="accordion-body">
-                      <ul style="margin: 14px 0 0; padding-left: 20px; color: var(--color-muted); line-height: 1.8;">
-                        ${(mod.items || []).map(it => `<li>${escapeHTML(it)}</li>`).join('')}
-                      </ul>
+                      ${Array.isArray(mod.weeks) && mod.weeks.length ? `
+                        <div style="display: grid; gap: 12px; margin-top: 14px;">
+                          ${mod.weeks.map(wk => `
+                            <div style="padding: 10px 14px; background: var(--color-paper); border: 1px solid var(--color-line); border-radius: var(--radius-sm);">
+                              <div style="font-size: 0.875rem; font-weight: 700; color: var(--color-ink); margin-bottom: 6px;">
+                                ${escapeHTML(wk.week || '')}: ${escapeHTML(wk.topic || '')}
+                              </div>
+                              <ul style="margin: 0; padding-left: 18px; color: var(--color-muted); line-height: 1.7;">
+                                ${(wk.items || []).map(it => `<li>${escapeHTML(it)}</li>`).join('')}
+                              </ul>
+                            </div>
+                          `).join('')}
+                        </div>
+                      ` : `
+                        <ul style="margin: 14px 0 0; padding-left: 20px; color: var(--color-muted); line-height: 1.8;">
+                          ${(mod.items || []).map(it => `<li>${escapeHTML(it)}</li>`).join('')}
+                        </ul>
+                      `}
+                      ${mod.note ? `<p style="margin: 10px 0 0; font-size: 0.8125rem; color: var(--color-muted); font-style: italic;">${escapeHTML(mod.note)}</p>` : ''}
                     </div>
                   </div>
                 `).join('')}
@@ -1082,4 +1103,44 @@ function openCompareModal(baseCourse, allCourses) {
   backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.remove(); });
   document.body.appendChild(backdrop);
   renderTable();
+}
+
+export function renderFiveStageSyllabusHTML(syllabus = [], headingText = '5-Stage Delivery Progression', subtitleText = 'Click any stage to expand execution milestones', accordionId = 'serviceSyllabusAccordion') {
+  return `
+    <div class="card" style="padding: 28px;">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px;">
+        <div>
+          <h2 style="font-size: 1.375rem; margin: 0;">${escapeHTML(headingText)}</h2>
+          <p style="font-size: 0.875rem; color: var(--color-muted); margin: 4px 0 0;">${escapeHTML(subtitleText)}</p>
+        </div>
+        <button type="button" id="toggleAllServiceSyllabusBtn" class="btn btn-secondary btn-sm">Expand all</button>
+      </div>
+      <div id="${escapeHTML(accordionId)}" style="display: flex; flex-direction: column; gap: 10px;">
+        ${syllabus.map((mod, idx) => `
+          <div class="accordion-item ${idx === 0 ? 'is-open' : ''}">
+            <button type="button" class="accordion-trigger" aria-expanded="${idx === 0 ? 'true' : 'false'}">
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; text-align: left;">
+                ${mod.stage ? `
+                  <span style="display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--color-ink); background: #e2e8f0; padding: 2px 9px; border-radius: 999px;">
+                    ${escapeHTML(mod.stage)}
+                  </span>
+                ` : ''}
+                <span style="display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 2px 8px; border-radius: 4px;">
+                  ${escapeHTML(mod.week || `Stage ${idx + 1}`)}
+                </span>
+                <span>${escapeHTML(mod.topic || '')}</span>
+              </span>
+              <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="accordion-body">
+              <ul style="margin: 14px 0 0; padding-left: 20px; color: var(--color-muted); line-height: 1.8;">
+                ${(mod.items || []).map(it => `<li>${escapeHTML(it)}</li>`).join('')}
+              </ul>
+              ${mod.note ? `<p style="margin: 10px 0 0; font-size: 0.8125rem; color: var(--color-muted); font-style: italic;">${escapeHTML(mod.note)}</p>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
 }

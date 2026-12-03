@@ -1028,8 +1028,8 @@ export function mountAdminWorkspace(container, user, initialView = 'dashboard', 
       panel.querySelector('#drawerCancelBtn').onclick = tryClose;
       panel.querySelector('#formCancelBtn').onclick = tryClose;
 
-      // Wire Course Builders (Syllabus, Tools Picker, Outcomes, Course FAQs)
-      if (sectionKey === 'courses') {
+      // Wire Course & Service Builders (5-Stage Syllabus, Tools Picker, Outcomes, Course FAQs)
+      if (sectionKey === 'courses' || sectionKey === 'services') {
         bindCourseBuilders(panel, item, () => { dirty = true; });
       }
 
@@ -1072,6 +1072,24 @@ export function mountAdminWorkspace(container, user, initialView = 'dashboard', 
     renderForm();
   }
 
+  const SYLLABUS_STAGES = [
+    '1. Foundations & Tooling',
+    '2. Core Engineering',
+    '3. Integration & Security',
+    '4. Deployment & Observability',
+    '5. Production Capstone'
+  ];
+
+  function defaultFiveStageSyllabus(phaseLabel = 'Weeks') {
+    return [
+      { stage: SYLLABUS_STAGES[0], week: `${phaseLabel} 1 to 2`, topic: 'Core Foundations & Tooling', items: ['Environment setup', 'Core fundamentals'] },
+      { stage: SYLLABUS_STAGES[1], week: `${phaseLabel} 3 to 4`, topic: 'Core Engineering Patterns', items: ['Architecture patterns', 'Core implementation'] },
+      { stage: SYLLABUS_STAGES[2], week: `${phaseLabel} 5 to 6`, topic: 'Integration & Security', items: ['Service integration', 'Validation & security'] },
+      { stage: SYLLABUS_STAGES[3], week: `${phaseLabel} 7`, topic: 'Deployment & Observability', items: ['Release automation', 'Health diagnostics'] },
+      { stage: SYLLABUS_STAGES[4], week: `${phaseLabel} 8`, topic: 'Production Capstone', items: ['End-to-end capstone delivery'] }
+    ];
+  }
+
   function getBlankTemplate(sectionKey) {
     if (sectionKey === 'courses') {
       return {
@@ -1084,15 +1102,25 @@ export function mountAdminWorkspace(container, user, initialView = 'dashboard', 
         durationWeeks: 8,
         shortDesc: '',
         tools: ['Git', 'VS Code'],
-        outcomes: ['Build a practical project'],
-        syllabus: [{ week: 'Weeks 1-2', topic: 'Core foundations', items: ['Environment setup', 'Core syntax'] }],
+        outcomes: ['Architect and deploy a practical engineering deliverable'],
+        syllabus: defaultFiveStageSyllabus('Weeks'),
         courseFaqs: [],
         color: 'cobalt',
         icon: 'Code2',
         published: true
       };
     }
-    if (sectionKey === 'services') return { id: '', title: '', category: 'Practical Training', shortDesc: '', published: true };
+    if (sectionKey === 'services') {
+      return {
+        id: '',
+        title: '',
+        category: 'Practical Training',
+        shortDesc: '',
+        outcomes: ['Align institutional or cohort requirements with practical engineering workflows'],
+        syllabus: defaultFiveStageSyllabus('Phase'),
+        published: true
+      };
+    }
     if (sectionKey === 'programs') {
       return {
         id: '', label: 'Career Track', title: '', duration: '6 months',
@@ -1185,8 +1213,8 @@ export function mountAdminWorkspace(container, user, initialView = 'dashboard', 
         <!-- Syllabus Builder -->
         <div style="padding: 14px; background: var(--color-paper); border: 1px solid var(--color-line); border-radius: 10px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <strong>Weekly Syllabus Builder</strong>
-            <button type="button" id="addSylModuleBtn" class="btn btn-secondary btn-sm">+ Add Module</button>
+            <strong>5-Stage Syllabus Builder</strong>
+            <button type="button" id="addSylModuleBtn" class="btn btn-secondary btn-sm">+ Add Stage Row</button>
           </div>
           <div id="syllabusBuilderRows" style="display: flex; flex-direction: column; gap: 10px;">
             ${syl.map((m, idx) => renderSylRowHTML(m, idx)).join('')}
@@ -1218,9 +1246,12 @@ export function mountAdminWorkspace(container, user, initialView = 'dashboard', 
     }
 
     if (sectionKey === 'services') {
+      const syl = (item.syllabus && item.syllabus.length) ? item.syllabus : defaultFiveStageSyllabus('Phase');
+      item.syllabus = syl;
+      const outcomes = item.outcomes || [];
       return `
         <div>
-          <label class="form-label" style="font-weight:600; display:block; margin-bottom:4px;">Service Title <span style="color:#dc2626;">*</span></label>
+          <label class="form-label" style="font-weight:600; display:block; margin-bottom:4px;">Offering Title <span style="color:#dc2626;">*</span></label>
           <input type="text" name="title" class="form-input" required value="${escapeHTML(item.title)}" style="width:100%;">
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
@@ -1234,8 +1265,21 @@ export function mountAdminWorkspace(container, user, initialView = 'dashboard', 
           </div>
         </div>
         <div>
-          <label class="form-label" style="font-weight:600; display:block; margin-bottom:4px;">Short Description <span style="color:#dc2626;">*</span></label>
+          <label class="form-label" style="font-weight:600; display:block; margin-bottom:4px;">Short Description (Outcome-Driven) <span style="color:#dc2626;">*</span></label>
           <textarea name="shortDesc" class="form-input" rows="3" required style="width:100%;">${escapeHTML(item.shortDesc || '')}</textarea>
+        </div>
+        <div>
+          <label class="form-label" style="font-weight:600; display:block; margin-bottom:4px;">Competency Outcomes (one per line)</label>
+          <textarea name="outcomesText" class="form-input" rows="3" style="width:100%;">${escapeHTML(outcomes.join('\n'))}</textarea>
+        </div>
+        <div style="padding: 14px; background: var(--color-paper); border: 1px solid var(--color-line); border-radius: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <strong>5-Stage Delivery Builder</strong>
+            <button type="button" id="addSylModuleBtn" class="btn btn-secondary btn-sm">+ Add Stage Row</button>
+          </div>
+          <div id="syllabusBuilderRows" style="display: flex; flex-direction: column; gap: 10px;">
+            ${syl.map((m, idx) => renderSylRowHTML(m, idx)).join('')}
+          </div>
         </div>
         <label style="display:flex; align-items:center; gap:8px; font-weight:600;">
           <input type="checkbox" name="published" ${item.published !== false ? 'checked' : ''}> Published on website
@@ -1355,16 +1399,21 @@ export function mountAdminWorkspace(container, user, initialView = 'dashboard', 
   }
 
   function renderSylRowHTML(m, idx) {
+    const curStage = m.stage || SYLLABUS_STAGES[Math.min(idx, SYLLABUS_STAGES.length - 1)];
     return `
       <div class="syl-row card" style="padding: 10px 12px; display: grid; gap: 8px; background: #ffffff;">
-        <div style="display: flex; gap: 8px; align-items: center;">
-          <input type="text" class="form-input syl-week" value="${escapeHTML(m.week || '')}" placeholder="Weeks 1-2" style="width: 120px;">
-          <input type="text" class="form-input syl-topic" value="${escapeHTML(m.topic || '')}" placeholder="Module topic" style="flex: 1;">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+          <select class="form-input syl-stage" aria-label="Stage" style="min-width: 210px;">
+            ${SYLLABUS_STAGES.map(st => `<option value="${escapeHTML(st)}" ${curStage === st ? 'selected' : ''}>${escapeHTML(st)}</option>`).join('')}
+          </select>
+          <input type="text" class="form-input syl-week" value="${escapeHTML(m.week || '')}" placeholder="Weeks 1 to 3" style="width: 140px;">
+          <input type="text" class="form-input syl-topic" value="${escapeHTML(m.topic || '')}" placeholder="Stage topic" style="flex: 1; min-width: 160px;">
           <button type="button" class="btn btn-ghost btn-sm syl-up-btn" data-idx="${idx}" title="Move up">&uarr;</button>
           <button type="button" class="btn btn-ghost btn-sm syl-dn-btn" data-idx="${idx}" title="Move down">&darr;</button>
           <button type="button" class="btn btn-sm admin-btn-danger syl-rem-btn" data-idx="${idx}">&times;</button>
         </div>
         <input type="text" class="form-input syl-items" value="${escapeHTML((m.items || []).join(', '))}" placeholder="Comma-separated topics (e.g. Hooks, Context API, Testing)">
+        <input type="text" class="form-input syl-note" value="${escapeHTML(m.note || '')}" placeholder="Optional placeholder/review note (leave blank if complete)">
       </div>
     `;
   }
@@ -1418,11 +1467,17 @@ export function mountAdminWorkspace(container, user, initialView = 'dashboard', 
 
     function readSylFromDOM() {
       const rows = Array.from(panel.querySelectorAll('#syllabusBuilderRows .syl-row'));
-      item.syllabus = rows.map(r => ({
-        week: r.querySelector('.syl-week').value.trim() || 'Module',
-        topic: r.querySelector('.syl-topic').value.trim() || 'Topic',
-        items: r.querySelector('.syl-items').value.split(',').map(s => s.trim()).filter(Boolean)
-      }));
+      item.syllabus = rows.map((r, idx) => {
+        const entry = {
+          stage: r.querySelector('.syl-stage')?.value || SYLLABUS_STAGES[Math.min(idx, SYLLABUS_STAGES.length - 1)],
+          week: r.querySelector('.syl-week').value.trim() || `Stage ${idx + 1}`,
+          topic: r.querySelector('.syl-topic').value.trim() || 'Topic',
+          items: r.querySelector('.syl-items').value.split(',').map(s => s.trim()).filter(Boolean)
+        };
+        const noteVal = r.querySelector('.syl-note')?.value.trim();
+        if (noteVal) entry.note = noteVal;
+        return entry;
+      });
     }
 
     function refreshSylDOM() {
@@ -1471,7 +1526,8 @@ export function mountAdminWorkspace(container, user, initialView = 'dashboard', 
     if (addSylBtn) {
       addSylBtn.onclick = () => {
         readSylFromDOM();
-        item.syllabus.push({ week: `Week ${item.syllabus.length + 1}`, topic: 'New Module', items: ['Hands-on lab'] });
+        const stIdx = Math.min(item.syllabus.length, SYLLABUS_STAGES.length - 1);
+        item.syllabus.push({ stage: SYLLABUS_STAGES[stIdx], week: `Stage ${item.syllabus.length + 1}`, topic: 'New Stage Module', items: ['Hands-on lab'] });
         markDirty();
         refreshSylDOM();
       };
@@ -1487,6 +1543,7 @@ export function mountAdminWorkspace(container, user, initialView = 'dashboard', 
 
     function refreshFaqDOM() {
       const box = panel.querySelector('#courseFaqRows');
+      if (!box) return;
       box.innerHTML = (item.courseFaqs || []).map((f, idx) => renderCourseFaqRowHTML(f, idx)).join('');
       panel.querySelectorAll('.cfaq-rem-btn').forEach(b => {
         b.onclick = () => {
@@ -1526,11 +1583,17 @@ export function mountAdminWorkspace(container, user, initialView = 'dashboard', 
       out.shortDesc = String(fd.get('shortDesc') || '').trim();
       out.outcomes = String(fd.get('outcomesText') || '').split('\n').map(s => s.trim()).filter(Boolean);
       const sylRows = Array.from(panel.querySelectorAll('#syllabusBuilderRows .syl-row'));
-      out.syllabus = sylRows.map(r => ({
-        week: r.querySelector('.syl-week').value.trim() || 'Module',
-        topic: r.querySelector('.syl-topic').value.trim() || 'Topic',
-        items: r.querySelector('.syl-items').value.split(',').map(s => s.trim()).filter(Boolean)
-      }));
+      out.syllabus = sylRows.map((r, idx) => {
+        const entry = {
+          stage: r.querySelector('.syl-stage')?.value || SYLLABUS_STAGES[Math.min(idx, SYLLABUS_STAGES.length - 1)],
+          week: r.querySelector('.syl-week').value.trim() || `Stage ${idx + 1}`,
+          topic: r.querySelector('.syl-topic').value.trim() || 'Topic',
+          items: r.querySelector('.syl-items').value.split(',').map(s => s.trim()).filter(Boolean)
+        };
+        const noteVal = r.querySelector('.syl-note')?.value.trim();
+        if (noteVal) entry.note = noteVal;
+        return entry;
+      });
       const faqRows = Array.from(panel.querySelectorAll('#courseFaqRows .cfaq-row'));
       out.courseFaqs = faqRows.map(r => ({
         q: r.querySelector('.cfaq-q').value.trim(),
@@ -1541,6 +1604,19 @@ export function mountAdminWorkspace(container, user, initialView = 'dashboard', 
       out.id = String(fd.get('id') || '').trim() || slugify(out.title);
       out.category = String(fd.get('category') || 'Practical Training').trim();
       out.shortDesc = String(fd.get('shortDesc') || '').trim();
+      out.outcomes = String(fd.get('outcomesText') || '').split('\n').map(s => s.trim()).filter(Boolean);
+      const sylRows = Array.from(panel.querySelectorAll('#syllabusBuilderRows .syl-row'));
+      out.syllabus = sylRows.map((r, idx) => {
+        const entry = {
+          stage: r.querySelector('.syl-stage')?.value || SYLLABUS_STAGES[Math.min(idx, SYLLABUS_STAGES.length - 1)],
+          week: r.querySelector('.syl-week').value.trim() || `Stage ${idx + 1}`,
+          topic: r.querySelector('.syl-topic').value.trim() || 'Topic',
+          items: r.querySelector('.syl-items').value.split(',').map(s => s.trim()).filter(Boolean)
+        };
+        const noteVal = r.querySelector('.syl-note')?.value.trim();
+        if (noteVal) entry.note = noteVal;
+        return entry;
+      });
     } else if (sectionKey === 'programs') {
       out.title = String(fd.get('title') || '').trim();
       out.id = String(fd.get('id') || '').trim() || slugify(out.title);
@@ -1907,6 +1983,8 @@ export function mountAdminWorkspace(container, user, initialView = 'dashboard', 
               <div><label class="form-label" style="font-weight:600; display:block; margin-bottom:4px;">Admissions Email</label><input type="email" id="setSiteEmail" class="form-input" value="${escapeHTML(site.email || '')}" style="width:100%;"></div>
               <div><label class="form-label" style="font-weight:600; display:block; margin-bottom:4px;">Working Hours</label><input type="text" id="setSiteHours" class="form-input" value="${escapeHTML(site.hours || '')}" style="width:100%;"></div>
             </div>
+            <div><label class="form-label" style="font-weight:600; display:block; margin-bottom:4px;">Tagline</label><input type="text" id="setSiteTagline" class="form-input" value="${escapeHTML(site.tagline || '')}" style="width:100%;"></div>
+            <div><label class="form-label" style="font-weight:600; display:block; margin-bottom:4px;">Sub-Tagline</label><textarea id="setSiteSubtagline" class="form-input" rows="2" style="width:100%;">${escapeHTML(site.subtagline || '')}</textarea></div>
             <div><label class="form-label" style="font-weight:600; display:block; margin-bottom:4px;">Campus Address</label><input type="text" id="setSiteAddress" class="form-input" value="${escapeHTML(site.address || '')}" style="width:100%;"></div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
               <div><label class="form-label" style="font-weight:600; display:block; margin-bottom:4px;">Official Website URL</label><input type="url" id="setSiteWeb" class="form-input" value="${escapeHTML(site.officialWebsite || '')}" style="width:100%;"></div>
@@ -1937,6 +2015,8 @@ export function mountAdminWorkspace(container, user, initialView = 'dashboard', 
         phone: document.getElementById('setSitePhone').value.trim(),
         email: document.getElementById('setSiteEmail').value.trim(),
         hours: document.getElementById('setSiteHours').value.trim(),
+        tagline: document.getElementById('setSiteTagline').value.trim(),
+        subtagline: document.getElementById('setSiteSubtagline').value.trim(),
         address: document.getElementById('setSiteAddress').value.trim(),
         officialWebsite: document.getElementById('setSiteWeb').value.trim(),
         mapUrl: document.getElementById('setSiteMap').value.trim()

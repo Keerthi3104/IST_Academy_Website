@@ -67,7 +67,7 @@
 /* Sticky Filter Bar */
 .catalog-filter-bar {
   position: sticky;
-  top: var(--header-offset, 84px);
+  top: var(--sticky-top, 84px);
   z-index: 40;
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10px);
@@ -623,7 +623,7 @@
 
 .detail-sticky-aside {
   position: sticky;
-  top: var(--header-offset, 88px);
+  top: var(--sticky-top, 84px);
   display: flex;
   flex-direction: column;
   gap: 20px;

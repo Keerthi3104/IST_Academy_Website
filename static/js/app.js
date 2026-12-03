@@ -14,12 +14,27 @@ import {
   renderCourseDetailPage,
   renderProgramCard,
   renderServiceCard,
+  renderFiveStageSyllabusHTML,
   attachClickableCards,
   renderBreadcrumb,
   getTrackTheme,
   getToolBadgeHTML
 } from './catalog-ui.js?v=14';
 import { enhancePasswordField } from './password-ui.js?v=14';
+
+function setClientHeadMeta(title, description) {
+  if (title) {
+    document.title = title;
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', title);
+  }
+  if (description) {
+    const descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta) descMeta.setAttribute('content', description);
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.setAttribute('content', description);
+  }
+}
 
 let appState = {
   content: null,
@@ -126,12 +141,21 @@ function renderHome(container) {
   ];
 
   const journeySteps = [
-    { step: '01', title: 'Discover', desc: 'Choose a course or career program that fits your goals.' },
-    { step: '02', title: 'Enrol', desc: 'Choose a batch and preferred learning mode.' },
-    { step: '03', title: 'Learn', desc: 'Join live sessions with practising engineers and review walk-throughs.' },
-    { step: '04', title: 'Build', desc: 'Work on real briefs with line-by-line reviews and mentor feedback.' },
-    { step: '05', title: 'Placement preparation', desc: 'Graduate with a project portfolio and career guidance.' }
+    { step: '01', title: 'Discover', desc: 'Select an engineering specialization track matched to your baseline goals.' },
+    { step: '02', title: 'Enrol', desc: 'Choose a batch cadence and preferred delivery mode.' },
+    { step: '03', title: 'Learn', desc: 'Join live engineering sessions and architecture walkthroughs.' },
+    { step: '04', title: 'Build', desc: 'Deliver production briefs with code reviews and mentor feedback.' },
+    { step: '05', title: 'Placement Enablement', desc: 'Graduate with verified capstones and technical interview readiness.' }
   ];
+
+  const headingRaw = homeData.heading || 'Engineering Excellence. Built for Production.';
+  const dotSplitIdx = headingRaw.indexOf('. ');
+  const heroHeadingHTML = dotSplitIdx > -1
+    ? `${escapeHTML(headingRaw.slice(0, dotSplitIdx + 1))} <span class="hero-headline-accent">${escapeHTML(headingRaw.slice(dotSplitIdx + 2))}</span>`
+    : escapeHTML(headingRaw);
+  const heroIntroText = homeData.intro || 'Partner with practising software engineers at Inovate Solution Technology. Structured, cohort-based engineering tracks and enterprise upskilling designed around real-world system architecture, CI/CD workflows, and measurable career outcomes.';
+
+  setClientHeadMeta(`${site.name || 'Inovate Institute of Technology'} | ${headingRaw}`, heroIntroText);
 
   container.innerHTML = `
     <!-- Hero Section (Full Viewport svh) -->
@@ -148,7 +172,7 @@ function renderHome(container) {
             </div>
 
             <h1 class="hero-heading">
-              Build skills. <span class="hero-headline-accent">Ship real projects.</span>
+              ${heroHeadingHTML}
             </h1>
 
             <div class="hero-rotating-box">
@@ -157,7 +181,7 @@ function renderHome(container) {
             </div>
 
             <p class="hero-intro">
-              ${escapeHTML(homeData.intro || 'Learn with practising engineers in Madurai or online. Explore project-based courses and career programs, from your first line of code to your next role.')}
+              ${escapeHTML(heroIntroText)}
             </p>
 
             <div class="hero-actions">
@@ -294,7 +318,7 @@ function renderHome(container) {
       <div class="container">
         <div style="max-width: 640px; margin-bottom: 32px;" data-reveal>
           <div class="eyebrow">The Learning Model</div>
-          <h2>From Foundation to Placement Preparation</h2>
+          <h2>From Foundation to Technical Readiness</h2>
           <p style="margin-top: 8px;">A structured 5-stage progression designed around practical implementation and software engineering discipline.</p>
         </div>
 
@@ -322,7 +346,7 @@ function renderHome(container) {
     <div class="section-divider-draw" data-reveal></div>
 
     <!-- Flagship Courses Preview with Animated Symbol Tiles -->
-    <section class="section-dot-grid" style="padding: 72px 0;" aria-label="Course Catalogue Preview">
+    <section class="section-dot-grid" style="padding: 72px 0;" aria-label="Technical Curriculum Preview">
       <div class="container">
         <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; flex-wrap: wrap; gap: 16px;" data-reveal>
           <div>
@@ -433,20 +457,25 @@ function initBackToTop() {
 }
 
 function renderAbout(container) {
+  const site = appState.content.site || {};
+  const copy = appState.content.pageCopy || {};
   const values = appState.content.values || [];
   const facilities = appState.content.facilities || [];
   const team = appState.content.teamMembers || [];
   const timeline = appState.content.timeline || [];
   const story = appState.content.story || [];
+  const aboutTitle = copy.aboutTitle || 'About Inovate Institute of Technology';
+
+  setClientHeadMeta(`${aboutTitle} | ${site.name || 'Inovate Institute of Technology'}`, site.subtagline || '');
 
   container.innerHTML = `
     <section class="page-top-section">
       <div class="container">
-        ${renderBreadcrumb([{ label: 'Home', href: '/' }, { label: 'About Us' }])}
-        <div class="eyebrow">About Inovate Institute of Technology</div>
-        <h1 style="margin: 12px 0 20px;">Practical Software Engineering Education</h1>
+        ${renderBreadcrumb([{ label: 'Home', href: '/' }, { label: 'About' }])}
+        <div class="eyebrow">${escapeHTML(site.name || 'Inovate Institute of Technology')}</div>
+        <h1 style="margin: 12px 0 20px;">${escapeHTML(aboutTitle)}</h1>
         <p style="font-size: 1.0625rem; max-width: 780px; line-height: 1.7; color: var(--color-muted); margin-bottom: 36px;">
-          Inovate Institute of Technology is the practical education wing of Inovate Solution Technology in Madurai, Tamil Nadu. We prepare students, graduates, and professionals for technology careers through project-driven training, code reviews, and direct faculty mentorship.
+          ${escapeHTML(site.subtagline || 'Developing industry-ready software engineers through live product architecture, code reviews, and structured technical mentorship.')}
         </p>
 
         ${story.length ? `
@@ -509,12 +538,24 @@ function renderAbout(container) {
 }
 
 function renderCourses(container) {
+  const copy = appState.content.pageCopy || {};
+  const site = appState.content.site || {};
+  setClientHeadMeta(
+    `${copy.coursesTitle || 'Technical Curriculum & Specializations'} | ${site.name || 'Inovate Institute of Technology'}`,
+    copy.coursesIntro || ''
+  );
   renderCoursesPageContent(container, appState, initIntersectionReveals);
 }
 
 function renderCourseDetail(container, slug) {
   const rendered = renderCourseDetailPage(container, appState, slug, initIntersectionReveals);
-  if (!rendered) render404(container);
+  if (!rendered) {
+    render404(container);
+    return;
+  }
+  const crs = (appState.content.courses || []).find(c => c.id === slug);
+  const site = appState.content.site || {};
+  if (crs) setClientHeadMeta(`${crs.title} | ${site.name || 'Inovate Institute of Technology'}`, crs.shortDesc || '');
 }
 
 function renderProgramDetail(container, slug) {
@@ -602,49 +643,74 @@ function renderProgramDetail(container, slug) {
 
 function renderContact(container) {
   const site = appState.content.site || {};
+  const copy = appState.content.pageCopy || {};
+  const contactFaqs = (appState.content.contactFAQs || []).filter(f => f.published !== false);
   const courses = (appState.content.courses || []).filter(c => c.published !== false);
   const programs = (appState.content.programs || []).filter(p => p.published !== false);
   const services = (appState.content.services || []).filter(s => s.published !== false);
+  const hoursDisplay = site.hours || 'Monday to Saturday, 09:00 to 18:00 IST';
+  const contactTitle = copy.contactTitle || 'Admissions & Institutional Partnerships';
+  const contactIntro = copy.contactIntro || 'Connect with our program advisors for cohort schedules, corporate training, or academic MoU inquiries.';
+
+  setClientHeadMeta(`${contactTitle} | ${site.name || 'Inovate Institute of Technology'}`, contactIntro);
 
   const params = new URLSearchParams(window.location.search);
   const qCourse = params.get('course') || '';
   const qProgram = params.get('program') || '';
   const qService = params.get('service') || '';
 
-  let preselectedInterest = 'Just asking / Need course guidance';
+  let preselectedInterest = 'Advisory Consultation / Track Selection';
   if (qCourse) {
     const found = courses.find(c => c.id === qCourse);
     if (found) preselectedInterest = `Course: ${found.title}`;
   } else if (qProgram) {
     const found = programs.find(p => p.id === qProgram);
-    if (found) preselectedInterest = `Roadmap: ${found.title}`;
+    if (found) preselectedInterest = `Track: ${found.title}`;
   } else if (qService) {
     const found = services.find(s => s.id === qService);
-    if (found) preselectedInterest = `Service: ${found.title}`;
+    if (found) preselectedInterest = `Offering: ${found.title}`;
   }
 
   const interestOptions = [
-    'Just asking / Need course guidance',
+    'Advisory Consultation / Track Selection',
+    ...services.map(s => `Offering: ${s.title}`),
     ...courses.map(c => `Course: ${c.title}`),
-    ...programs.map(p => `Roadmap: ${p.title}`),
-    ...services.map(s => `Service: ${s.title}`)
+    ...programs.map(p => `Track: ${p.title}`)
+  ];
+
+  const inquiryTiles = [
+    { label: 'Course Admissions', intent: 'Course enrollment', interest: 'Advisory Consultation / Track Selection' },
+    ...services.filter(s => ['college-collaboration', 'internships', 'workshops', 'subject-takeover', 'student-projects', 'placement-preparation'].includes(s.id)).map(s => ({
+      label: s.title,
+      intent: s.id === 'college-collaboration' || s.id === 'subject-takeover' ? 'Academic MoUs & Institutional Partnerships' : 'Industry-Integrated Internship / Capstone',
+      interest: `Offering: ${s.title}`
+    }))
   ];
 
   container.innerHTML = `
     <section class="page-top-section">
       <div class="container">
-        ${renderBreadcrumb([{ label: 'Home', href: '/' }, { label: 'Contact & Admissions' }])}
-        <div class="eyebrow">Admissions Office</div>
-        <h1 style="margin: 12px 0 14px;">Get in Touch with Admissions</h1>
-        <p style="font-size: 1.0625rem; color: var(--color-muted); line-height: 1.7; max-width: 720px; margin-bottom: 36px;">
-          Whether you are planning to join a modular course, multi-month career roadmap, internship, or college partnership, submit your enquiry below and receive a tracking reference immediately.
+        ${renderBreadcrumb([{ label: 'Home', href: '/' }, { label: contactTitle }])}
+        <div class="eyebrow">Admissions &amp; Advisory</div>
+        <h1 style="margin: 12px 0 14px;">${escapeHTML(contactTitle)}</h1>
+        <p style="font-size: 1.0625rem; color: var(--color-muted); line-height: 1.7; max-width: 740px; margin-bottom: 24px;">
+          ${escapeHTML(contactIntro)}
         </p>
+
+        <!-- Quick Inquiry-Type Tiles -->
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px;" role="group" aria-label="Quick Enquiry Types">
+          ${inquiryTiles.map(tile => `
+            <button type="button" class="catalog-chip contact-intent-tile ${preselectedInterest === tile.interest ? 'is-active' : ''}" data-tile-intent="${escapeHTML(tile.intent)}" data-tile-interest="${escapeHTML(tile.interest)}">
+              ${escapeHTML(tile.label)}
+            </button>
+          `).join('')}
+        </div>
 
         <div class="detail-two-col">
           <!-- Enquiry Form -->
           <div class="card" style="padding: 32px;">
             <h2 style="font-size: 1.375rem; margin: 0 0 8px;">Send an Enquiry</h2>
-            <p style="font-size: 0.9375rem; color: var(--color-muted); margin-bottom: 24px;">We reply within 1 business day (Mon-Sat, 9:00 AM - 6:00 PM IST).</p>
+            <p style="font-size: 0.9375rem; color: var(--color-muted); margin-bottom: 24px;">All individual and institutional inquiries are acknowledged within one business day (${escapeHTML(hoursDisplay)}).</p>
 
             <div id="enquirySuccessBox" style="display: none; padding: 24px; border-radius: 12px; background: #ecfdf5; border: 1px solid #a7f3d0; margin-bottom: 20px;">
               <h3 style="color: #065f46; margin: 0 0 8px;">Enquiry Received</h3>
@@ -682,9 +748,9 @@ function renderContact(container) {
                   <label class="form-label" for="enqIntent" style="display: block; font-weight: 600; margin-bottom: 6px;">Goal / Inquiry Type</label>
                   <select id="enqIntent" class="form-input" style="width: 100%;">
                     <option value="Course enrollment">Course enrollment</option>
-                    <option value="Career transition">Career transition</option>
-                    <option value="Student internship / project">Student internship / project</option>
-                    <option value="College partnership">College partnership</option>
+                    <option value="Enterprise / Corporate Upskilling">Enterprise / Corporate Upskilling</option>
+                    <option value="Industry-Integrated Internship / Capstone">Industry-Integrated Internship / Capstone</option>
+                    <option value="Academic MoUs & Institutional Partnerships">Academic MoUs &amp; Institutional Partnerships</option>
                     <option value="Campus visit">Campus visit</option>
                   </select>
                 </div>
@@ -735,9 +801,13 @@ function renderContact(container) {
           <!-- Campus Details Sidebar -->
           <aside class="detail-sticky-aside">
             <div class="card" style="padding: 24px;">
-              <h3 style="font-size: 1.125rem; margin: 0 0 14px;">Campus Visit &amp; Address</h3>
-              <p style="margin-bottom: 10px; line-height: 1.5;"><strong>Location:</strong> ${escapeHTML(site.address || 'MK Complex, 2nd Floor, K.Pudur, Madurai 625007')}</p>
-              <p style="margin-bottom: 10px;"><strong>Hours:</strong> Mon-Sat, 9:00 AM - 6:00 PM</p>
+              <h3 style="font-size: 1.125rem; margin: 0 0 12px;">Campus Visit &amp; Address</h3>
+              <div class="live-status-badge" id="contactLiveBadge" title="Working hours in India (IST)" style="margin-bottom: 14px;">
+                <span class="status-dot"></span>
+                <span>Checking hours...</span>
+              </div>
+              <p style="margin-bottom: 10px; line-height: 1.5;"><strong>Location:</strong> ${escapeHTML(site.address || 'MK Complex, 2nd Floor, K.Pudur, Madurai, Tamil Nadu 625007, India')}</p>
+              <p style="margin-bottom: 10px;"><strong>Hours:</strong> ${escapeHTML(hoursDisplay)}</p>
               <p style="margin-bottom: 10px;"><strong>Direct Calling:</strong> <a href="tel:+917708697677">+91 77086 97677</a></p>
               <p style="margin-bottom: 16px;"><strong>Email:</strong> <a href="mailto:ist@inovatesolutiontechnology.in">ist@inovatesolutiontechnology.in</a></p>
               <div style="display: flex; flex-direction: column; gap: 10px;">
@@ -747,9 +817,51 @@ function renderContact(container) {
             </div>
           </aside>
         </div>
+
+        ${contactFaqs.length ? `
+          <div style="margin-top: 48px;">
+            <h2 style="font-size: 1.5rem; margin: 0 0 18px;">Admissions &amp; Partnership FAQs</h2>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              ${contactFaqs.map((f, idx) => `
+                <div class="accordion-item ${idx === 0 ? 'is-open' : ''}">
+                  <button type="button" class="accordion-trigger" aria-expanded="${idx === 0 ? 'true' : 'false'}">
+                    <span>${escapeHTML(f.q)}</span>
+                    <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                  <div class="accordion-body">
+                    <p style="margin: 14px 0 0; font-size: 0.9375rem; color: var(--color-muted); line-height: 1.65;">${escapeHTML(f.a)}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
       </div>
     </section>
   `;
+
+  if (window.refreshLiveStatusBadges) {
+    window.refreshLiveStatusBadges();
+  }
+
+  container.querySelectorAll('.contact-intent-tile').forEach(btn => {
+    btn.addEventListener('click', () => {
+      container.querySelectorAll('.contact-intent-tile').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      const intSel = document.getElementById('enqInterest');
+      const goalSel = document.getElementById('enqIntent');
+      if (intSel && btn.dataset.tileInterest) intSel.value = btn.dataset.tileInterest;
+      if (goalSel && btn.dataset.tileIntent) goalSel.value = btn.dataset.tileIntent;
+    });
+  });
+
+  container.querySelectorAll('.accordion-trigger').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.accordion-item');
+      const isOpen = item.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(isOpen));
+    });
+  });
 
   const form = document.getElementById('admissionsEnquiryForm');
   if (form) {
@@ -978,14 +1090,19 @@ function renderAdmin(container) {
 
 function renderServices(container) {
   const services = (appState.content.services || []).filter(s => s.published !== false);
+  const site = appState.content.site || {};
+  setClientHeadMeta(
+    `Education Services & Offerings | ${site.name || 'Inovate Institute of Technology'}`,
+    site.tagline || 'Production-Grade Engineering Education & Enterprise Talent Enablement.'
+  );
   container.innerHTML = `
     <section class="page-top-section">
       <div class="container">
         ${renderBreadcrumb([{ label: 'Home', href: '/' }, { label: 'Services & Offerings' }])}
-        <div class="eyebrow">Industry Offerings</div>
+        <div class="eyebrow">Institutional &amp; Enterprise Offerings</div>
         <h1 style="margin: 12px 0 14px;">Education Services &amp; Offerings</h1>
         <p style="font-size: 1.0625rem; max-width: 720px; color: var(--color-muted); margin-bottom: 36px; line-height: 1.65;">
-          Practical engineering education services designed for students, engineering colleges, and working professionals.
+          ${escapeHTML(site.tagline || 'Production-Grade Engineering Education & Enterprise Talent Enablement.')} Structured engagements for academic institutions, engineering cohorts, and enterprises.
         </p>
 
         <div id="servicesCatalogGrid" class="catalog-grid">
@@ -1007,8 +1124,13 @@ function renderServiceDetail(container, slug) {
     return;
   }
 
+  const site = appState.content.site || {};
+  setClientHeadMeta(`${service.title} | ${site.name || 'Inovate Institute of Technology'}`, service.shortDesc || '');
+
   const theme = getTrackTheme({ category: service.category || 'Full Stack', id: service.id, title: service.title });
   const related = services.filter(s => s.id !== service.id).slice(0, 3);
+  const outcomes = service.outcomes || [];
+  const syllabus = service.syllabus || [];
 
   container.innerHTML = `
     <section class="page-top-section">
@@ -1036,16 +1158,24 @@ function renderServiceDetail(container, slug) {
         <div class="detail-two-col">
           <div style="display: flex; flex-direction: column; gap: 24px;">
             <div class="card" style="padding: 28px;">
-              <h2 style="font-size: 1.375rem; margin-bottom: 12px;">How This Offering Works</h2>
+              <h2 style="font-size: 1.375rem; margin-bottom: 12px;">Overview &amp; Engineering Outcomes</h2>
               <p style="color: var(--color-muted); line-height: 1.7; margin-bottom: 16px;">
-                Delivered directly by practising software engineers from Inovate Solution Technology in Madurai and online. Programs are tailored to current institutional requirements, practical project deliverables, and measurable coding reviews.
+                Delivered directly by practising software engineers from Inovate Solution Technology in Madurai and online. Engagements are tailored to institutional objectives, measurable technical deliverables, and code-level reviews.
               </p>
-              <ul style="margin: 0; padding-left: 20px; color: var(--color-muted); line-height: 1.8;">
-                <li>Structured milestone schedule aligned with learner or college semester timelines</li>
-                <li>Hands-on engineering exercises using modern software repositories and workflows</li>
-                <li>Direct mentorship, code reviews, and completion feedback from IST engineers</li>
-              </ul>
+              ${outcomes.length ? `
+                <ul style="margin: 0; padding-left: 20px; color: var(--color-muted); line-height: 1.8;">
+                  ${outcomes.map(o => `<li>${escapeHTML(o)}</li>`).join('')}
+                </ul>
+              ` : `
+                <ul style="margin: 0; padding-left: 20px; color: var(--color-muted); line-height: 1.8;">
+                  <li>Structured milestone schedule aligned with learner or college semester timelines</li>
+                  <li>Hands-on engineering exercises using modern software repositories and workflows</li>
+                  <li>Direct mentorship, code reviews, and completion feedback from IST engineers</li>
+                </ul>
+              `}
             </div>
+
+            ${syllabus.length ? renderFiveStageSyllabusHTML(syllabus, '5-Stage Delivery Progression', 'Structured execution milestones from onboarding to final demonstration') : ''}
           </div>
 
           <aside class="detail-sticky-aside">
@@ -1075,15 +1205,42 @@ function renderServiceDetail(container, slug) {
       </div>
     </section>
   `;
+
+  container.querySelectorAll('.accordion-trigger').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.accordion-item');
+      const isOpen = item.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(isOpen));
+    });
+  });
+
+  const toggleAllSrvBtn = document.getElementById('toggleAllServiceSyllabusBtn');
+  if (toggleAllSrvBtn) {
+    let allExpanded = false;
+    toggleAllSrvBtn.onclick = () => {
+      allExpanded = !allExpanded;
+      toggleAllSrvBtn.textContent = allExpanded ? 'Collapse all' : 'Expand all';
+      document.querySelectorAll('#serviceSyllabusAccordion .accordion-item').forEach(it => {
+        it.classList.toggle('is-open', allExpanded);
+        const trig = it.querySelector('.accordion-trigger');
+        if (trig) trig.setAttribute('aria-expanded', String(allExpanded));
+      });
+    };
+  }
+
   const relGrid = document.getElementById('relatedServicesGrid');
   attachClickableCards(relGrid);
   if (relGrid) relGrid.querySelectorAll('[data-reveal]').forEach(el => el.classList.add('is-revealed'));
 }
 
 function renderFAQ(container) {
+  const site = appState.content.site || {};
   const generalFaqs = (appState.content.faqs || []).map(f => ({ ...f, cat: f.faqCategory || 'General & Courses' }));
-  const contactFaqs = (appState.content.contactFAQs || []).map(f => ({ ...f, cat: f.faqCategory || 'Admissions & Visits' }));
+  const contactFaqs = (appState.content.contactFAQs || []).map(f => ({ ...f, cat: f.faqCategory || 'Admissions' }));
   const allFaqs = [...generalFaqs, ...contactFaqs];
+  const hoursDisplay = site.hours || 'Monday to Saturday, 09:00 to 18:00 IST';
+
+  setClientHeadMeta(`Frequently Asked Questions | ${site.name || 'Inovate Institute of Technology'}`, 'Admissions SLA, campus visits, corporate upskilling pricing, and engineering curriculum answers.');
 
   container.innerHTML = `
     <section class="page-top-section">
@@ -1092,7 +1249,7 @@ function renderFAQ(container) {
         <div class="eyebrow">Help &amp; Answers</div>
         <h1 style="margin: 12px 0 14px;">Frequently Asked Questions</h1>
         <p style="font-size: 1.0625rem; color: var(--color-muted); margin-bottom: 36px;">
-          Honest answers to common questions about courses, admissions, learning modes, fees, and campus visits.
+          Clear answers on engineering tracks, admissions response SLA, campus visits, group pricing, and credentials.
         </p>
 
         <div style="display: flex; flex-direction: column; gap: 12px;">
@@ -1116,7 +1273,7 @@ function renderFAQ(container) {
 
         <div style="margin-top: 48px; text-align: center; padding: 32px; background: var(--color-paper); border-radius: var(--radius-md);">
           <h3>Still have questions?</h3>
-          <p style="color: var(--color-muted); margin: 8px 0 20px;">Our admissions team is available Mon-Sat, 9:00 AM - 6:00 PM IST.</p>
+          <p style="color: var(--color-muted); margin: 8px 0 20px;">Our admissions team is available ${escapeHTML(hoursDisplay)}.</p>
           <a href="/contact" class="btn btn-primary btn-pill" data-link>Contact Admissions &rarr;</a>
         </div>
       </div>
@@ -1133,16 +1290,22 @@ function renderFAQ(container) {
 }
 
 function renderWhyIST(container) {
+  const site = appState.content.site || {};
+  const copy = appState.content.pageCopy || {};
+  const whyTitle = copy.whyTitle || 'The IST Engineering Advantage';
   const whyPoints = appState.content.whyUsPoints || [];
   const selfVsUs = appState.content.selfVsUs || [];
+
+  setClientHeadMeta(`${whyTitle} | ${site.name || 'Inovate Institute of Technology'}`, site.tagline || '');
+
   container.innerHTML = `
     <section class="page-top-section">
       <div class="container" style="max-width: 920px;">
-        ${renderBreadcrumb([{ label: 'Home', href: '/' }, { label: 'Why IST Academy' }])}
-        <div class="eyebrow">Practical Difference</div>
-        <h1 style="margin: 12px 0 14px;">Why Choose IST Academy</h1>
+        ${renderBreadcrumb([{ label: 'Home', href: '/' }, { label: whyTitle }])}
+        <div class="eyebrow">Engineering Standards</div>
+        <h1 style="margin: 12px 0 14px;">${escapeHTML(whyTitle)}</h1>
         <p style="font-size: 1.0625rem; color: var(--color-muted); line-height: 1.7; margin-bottom: 40px;">
-          We bridge academic education and professional software engineering through direct project implementation, line-by-line code reviews, and mentorship by practising engineers.
+          ${escapeHTML(site.subtagline || 'Developing industry-ready software engineers through live product architecture, code reviews, and structured technical mentorship.')}
         </p>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; margin-bottom: 48px;">

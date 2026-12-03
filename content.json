@@ -1,42 +1,42 @@
 {
   "contactFAQs": [
     {
-      "q": "How quickly will you get back to me?",
-      "a": "We respond to all enquiries within 1 business day - usually much faster."
+      "q": "What is the expected response SLA for admissions and partnership inquiries?",
+      "a": "All individual and institutional inquiries are acknowledged within one business day by a dedicated program coordinator."
     },
     {
-      "q": "Can I visit the centre?",
-      "a": "Yes! Walk-ins welcome during our open hours. We recommend booking a slot so a mentor is available to talk to you."
+      "q": "Can prospective learners or academic partners schedule an on-campus visit?",
+      "a": "Yes. Campus visits at our Madurai engineering center are available Monday through Saturday during business hours. We recommend scheduling an appointment to ensure a lead engineer is available for consultation."
     },
     {
-      "q": "Do you offer group discounts?",
-      "a": "Yes, for groups of 3 or more from the same organisation. Contact us and we'll work out the right package."
+      "q": "Do you provide corporate upskilling or institutional group pricing?",
+      "a": "Yes. We offer tailored cohort pricing and custom curriculum alignment for organizations and academic institutions enrolling three or more participants."
     },
     {
-      "q": "I'm not sure which course is right for me - can you help?",
-      "a": "Absolutely. Use the 'Just asking' option in our contact form, or drop us a WhatsApp. We'll suggest the best path based on your goals."
+      "q": "How do candidates select the appropriate specialization track?",
+      "a": "Submit an inquiry through our advisory form or request a technical counseling session. Our engineering mentors assess your current baseline and career objectives to recommend the optimal track."
     }
   ],
   "counters": [
     {
-      "label": "Career & Tech Tracks",
+      "label": "Structured Career Tracks",
       "value": "6",
       "suffix": " Tracks"
     },
     {
-      "label": "Modular Courses",
+      "label": "Specialized Modules",
       "value": "12",
       "suffix": "+"
     },
     {
-      "label": "Technology Domains",
+      "label": "Enterprise Tech Domains",
       "value": "14",
       "suffix": "+"
     },
     {
-      "label": "Project-First Focus",
+      "label": "Applied Lab & Project Ratio",
       "value": "100",
-      "suffix": "% Practical"
+      "suffix": "% Hands-On"
     }
   ],
   "courses": [
@@ -48,7 +48,7 @@
       "mode": "Hybrid",
       "duration": "16 weeks",
       "durationWeeks": 16,
-      "shortDesc": "Build production-ready web apps from front to back using modern JavaScript tools.",
+      "shortDesc": "Architect, test, and deploy scalable full-stack web applications using modern JavaScript, RESTful services, and cloud-native workflows.",
       "tools": [
         "HTML/CSS",
         "JavaScript",
@@ -59,14 +59,15 @@
         "Git"
       ],
       "outcomes": [
-        "Build and deploy full-stack apps",
-        "Understand REST API design",
-        "Work with databases",
-        "Version-control with Git"
+        "Architect responsive frontend interfaces and modular component libraries using HTML5 semantics, CSS Flexbox/Grid, and React",
+        "Implement stateful single-page workflows with ES6+, React hooks, and structured state management patterns",
+        "Architect secure RESTful APIs in Node.js and Express.js with request authentication and file upload handling",
+        "Design normalized MongoDB data models with Mongoose and deploy full-stack builds using cloud hosting and CI/CD pipelines"
       ],
       "syllabus": [
         {
-          "week": "Weeks 1-3",
+          "stage": "1. Foundations & Tooling",
+          "week": "Weeks 1 to 3",
           "topic": "Web fundamentals",
           "items": [
             "HTML5 semantics",
@@ -75,7 +76,8 @@
           ]
         },
         {
-          "week": "Weeks 4-7",
+          "stage": "2. Core Engineering",
+          "week": "Weeks 4 to 7",
           "topic": "JavaScript & React",
           "items": [
             "ES6+",
@@ -85,7 +87,8 @@
           ]
         },
         {
-          "week": "Weeks 8-11",
+          "stage": "3. Integration & Security",
+          "week": "Weeks 8 to 11",
           "topic": "Back-end with Node.js",
           "items": [
             "Express.js",
@@ -95,7 +98,8 @@
           ]
         },
         {
-          "week": "Weeks 12-14",
+          "stage": "4. Deployment & Observability",
+          "week": "Weeks 12 to 14",
           "topic": "Databases & deployment",
           "items": [
             "MongoDB",
@@ -105,7 +109,8 @@
           ]
         },
         {
-          "week": "Weeks 15-16",
+          "stage": "5. Production Capstone",
+          "week": "Weeks 15 to 16",
           "topic": "Capstone project",
           "items": [
             "End-to-end project",
@@ -125,7 +130,7 @@
       "mode": "Online",
       "duration": "20 weeks",
       "durationWeeks": 20,
-      "shortDesc": "Go from raw data to production ML models with Python, stats, and real-world projects.",
+      "shortDesc": "Architect end-to-end data pipelines and machine learning workflows that transform raw datasets into evaluated models and deployed API endpoints.",
       "tools": [
         "Python",
         "Pandas",
@@ -136,14 +141,15 @@
         "Tableau"
       ],
       "outcomes": [
-        "Clean and explore real datasets",
-        "Build and evaluate ML models",
-        "Communicate insights visually",
-        "Deploy a model endpoint"
+        "Implement reproducible data cleaning and feature engineering pipelines using Python, Pandas, and NumPy",
+        "Analyze statistical distributions and communicate quantitative findings using Matplotlib and Tableau",
+        "Optimize supervised, unsupervised, neural network, and NLP classification models using Scikit-learn and TensorFlow",
+        "Deploy validated machine learning workflows as production-ready inference endpoints"
       ],
       "syllabus": [
         {
-          "week": "Weeks 1-4",
+          "stage": "1. Foundations & Tooling",
+          "week": "Weeks 1 to 4",
           "topic": "Python & data wrangling",
           "items": [
             "Python basics",
@@ -153,39 +159,66 @@
           ]
         },
         {
-          "week": "Weeks 5-9",
-          "topic": "Statistics & visualization",
+          "stage": "2. Core Engineering",
+          "week": "Weeks 5 to 15",
+          "topic": "Statistics, Visualization & Machine Learning",
           "items": [
             "Descriptive stats",
             "Probability",
             "Matplotlib",
-            "Tableau"
-          ]
-        },
-        {
-          "week": "Weeks 10-15",
-          "topic": "Machine learning",
-          "items": [
+            "Tableau",
             "Supervised & unsupervised",
             "Model evaluation",
             "Scikit-learn"
+          ],
+          "weeks": [
+            {
+              "week": "Weeks 5 to 9",
+              "topic": "Statistics & visualization",
+              "items": [
+                "Descriptive stats",
+                "Probability",
+                "Matplotlib",
+                "Tableau"
+              ]
+            },
+            {
+              "week": "Weeks 10 to 15",
+              "topic": "Machine learning",
+              "items": [
+                "Supervised & unsupervised",
+                "Model evaluation",
+                "Scikit-learn"
+              ]
+            }
           ]
         },
         {
-          "week": "Weeks 16-19",
-          "topic": "Deep learning & NLP",
+          "stage": "3. Integration & Security",
+          "week": "Weeks 16 to 19",
+          "topic": "Deep learning & NLP integration",
           "items": [
             "Neural networks",
             "TensorFlow",
             "Text classification"
-          ]
+          ],
+          "note": "Placeholder note: Dedicated data governance and pipeline security topics pending curriculum review."
         },
         {
+          "stage": "4. Deployment & Observability",
           "week": "Week 20",
-          "topic": "Capstone & deployment",
+          "topic": "Model API deployment",
           "items": [
-            "End-to-end ML project",
             "API deployment"
+          ],
+          "note": "Placeholder note: Additional model monitoring and drift observability topics pending curriculum review."
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "Week 20",
+          "topic": "End-to-end ML capstone",
+          "items": [
+            "End-to-end ML project"
           ]
         }
       ],
@@ -200,7 +233,7 @@
       "mode": "Online",
       "duration": "12 weeks",
       "durationWeeks": 12,
-      "shortDesc": "Design interfaces people love - from wireframe to prototype, grounded in user research.",
+      "shortDesc": "Design accessible digital product systems from foundational user research through validated interactive prototypes and production developer handoff specs.",
       "tools": [
         "Figma",
         "FigJam",
@@ -209,14 +242,15 @@
         "Notion"
       ],
       "outcomes": [
-        "Conduct user research",
-        "Design high-fidelity prototypes",
-        "Build a portfolio of 3 projects",
-        "Hand off specs to developers"
+        "Synthesize qualitative user interviews, empathy maps, and journey flows into product requirements",
+        "Architect reusable visual component libraries built on typography, colour systems, and layout consistency",
+        "Validate interactive product prototypes through structured usability tests and measurable iteration",
+        "Deliver production-ready developer specifications and reviewed UX case study portfolios"
       ],
       "syllabus": [
         {
-          "week": "Weeks 1-3",
+          "stage": "1. Foundations & Tooling",
+          "week": "Weeks 1 to 3",
           "topic": "Design thinking",
           "items": [
             "Empathy mapping",
@@ -225,7 +259,8 @@
           ]
         },
         {
-          "week": "Weeks 4-7",
+          "stage": "2. Core Engineering",
+          "week": "Weeks 4 to 7",
           "topic": "Visual design",
           "items": [
             "Typography",
@@ -234,16 +269,28 @@
           ]
         },
         {
-          "week": "Weeks 8-10",
+          "stage": "3. Integration & Security",
+          "week": "Weeks 8 to 10",
           "topic": "Prototyping & testing",
           "items": [
             "Interactive prototypes",
             "Usability tests",
             "Iteration"
-          ]
+          ],
+          "note": "Placeholder note: UI/UX track emphasizes interactive flow integration and usability validation."
         },
         {
-          "week": "Weeks 11-12",
+          "stage": "4. Deployment & Observability",
+          "week": "Weeks 11 to 12 (Pre-handoff)",
+          "topic": "Design QA & Accessibility Readiness",
+          "items": [
+            "Component spec alignment and responsive design quality review prior to developer handoff"
+          ],
+          "note": "General stage description: Dedicated design-ops telemetry topics pending curriculum review."
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "Weeks 11 to 12",
           "topic": "Portfolio & handoff",
           "items": [
             "Case study writing",
@@ -263,7 +310,7 @@
       "mode": "Hybrid",
       "duration": "18 weeks",
       "durationWeeks": 18,
-      "shortDesc": "Build, automate, and scale infrastructure on AWS using modern DevOps practices.",
+      "shortDesc": "Architect, automate, and monitor fault-tolerant cloud infrastructure and containerized delivery pipelines using AWS, Terraform, and CI/CD workflows.",
       "tools": [
         "AWS",
         "Docker",
@@ -273,14 +320,15 @@
         "Linux"
       ],
       "outcomes": [
-        "Set up scalable cloud infrastructure",
-        "Automate deployments with CI/CD",
-        "Monitor and troubleshoot systems",
-        "Pass AWS practitioner exam (practice)"
+        "Implement hardened Linux administration, shell automation, SSH access controls, and TCP/IP networking",
+        "Architect isolated VPC networks, IAM permission boundaries, and managed AWS EC2, S3, and RDS services",
+        "Orchestrate containerized application workloads using Docker, Docker Compose, and Kubernetes",
+        "Automate infrastructure provisioning and monitored deployments using Terraform, GitHub Actions, and CloudWatch"
       ],
       "syllabus": [
         {
-          "week": "Weeks 1-4",
+          "stage": "1. Foundations & Tooling",
+          "week": "Weeks 1 to 4",
           "topic": "Linux & networking",
           "items": [
             "Shell scripting",
@@ -290,7 +338,8 @@
           ]
         },
         {
-          "week": "Weeks 5-9",
+          "stage": "2. Core Engineering",
+          "week": "Weeks 5 to 9",
           "topic": "Cloud fundamentals (AWS)",
           "items": [
             "EC2, S3, RDS",
@@ -300,7 +349,8 @@
           ]
         },
         {
-          "week": "Weeks 10-13",
+          "stage": "3. Integration & Security",
+          "week": "Weeks 10 to 13",
           "topic": "Containers & orchestration",
           "items": [
             "Docker",
@@ -309,7 +359,8 @@
           ]
         },
         {
-          "week": "Weeks 14-17",
+          "stage": "4. Deployment & Observability",
+          "week": "Weeks 14 to 17",
           "topic": "IaC & CI/CD",
           "items": [
             "Terraform",
@@ -318,6 +369,7 @@
           ]
         },
         {
+          "stage": "5. Production Capstone",
           "week": "Week 18",
           "topic": "Capstone",
           "items": [
@@ -337,7 +389,7 @@
       "mode": "Offline",
       "duration": "14 weeks",
       "durationWeeks": 14,
-      "shortDesc": "Understand threats, secure systems, and develop a defender's mindset from day one.",
+      "shortDesc": "Assess application attack surfaces, harden network perimeters, and execute structured threat monitoring and security compliance audits.",
       "tools": [
         "Kali Linux",
         "Wireshark",
@@ -346,14 +398,15 @@
         "Burp Suite"
       ],
       "outcomes": [
-        "Identify and respond to common threats",
-        "Conduct basic vulnerability assessments",
-        "Secure web applications",
-        "Understand compliance basics"
+        "Evaluate system security posture using the CIA triad, network security baselines, and structured threat models",
+        "Identify and mitigate OWASP Top 10 application vulnerabilities through controlled testing with Burp Suite",
+        "Instrument perimeter firewalls, SIEM log correlation, and incident response workflows",
+        "Execute structured audit simulations and deliver compliance-aligned remediation reports"
       ],
       "syllabus": [
         {
-          "week": "Weeks 1-3",
+          "stage": "1. Foundations & Tooling",
+          "week": "Weeks 1 to 3",
           "topic": "Security foundations",
           "items": [
             "CIA triad",
@@ -362,7 +415,8 @@
           ]
         },
         {
-          "week": "Weeks 4-7",
+          "stage": "2. Core Engineering",
+          "week": "Weeks 4 to 7",
           "topic": "Ethical hacking",
           "items": [
             "Recon",
@@ -372,7 +426,8 @@
           ]
         },
         {
-          "week": "Weeks 8-11",
+          "stage": "3. Integration & Security",
+          "week": "Weeks 8 to 11",
           "topic": "Defence & monitoring",
           "items": [
             "Firewalls",
@@ -382,7 +437,17 @@
           ]
         },
         {
-          "week": "Weeks 12-14",
+          "stage": "4. Deployment & Observability",
+          "week": "Continuous Operations",
+          "topic": "Hardened Rollout & Security Telemetry",
+          "items": [
+            "Applying SIEM log alerts and defensive firewall policies across runtime environments"
+          ],
+          "note": "General stage description: Dedicated DevSecOps deployment topics pending curriculum review."
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "Weeks 12 to 14",
           "topic": "Compliance & capstone",
           "items": [
             "GDPR/ISO overview",
@@ -402,7 +467,7 @@
       "mode": "Online",
       "duration": "8 weeks",
       "durationWeeks": 8,
-      "shortDesc": "Your first step into coding - logic, loops, and real mini-projects, all in Python.",
+      "shortDesc": "Build foundational software engineering habits in Python to write clean modular scripts, structured data workflows, and reliable command-line utilities.",
       "tools": [
         "Python",
         "VS Code",
@@ -410,14 +475,15 @@
         "Git"
       ],
       "outcomes": [
-        "Write clean Python scripts",
-        "Solve problems algorithmically",
-        "Build 5 mini-projects",
-        "Understand coding workflows"
+        "Implement readable Python scripts grounded in variables, data types, operators, and structured I/O",
+        "Design deterministic control flow, reusable functions, and algorithmic problem-solving modules",
+        "Organize lists, dictionaries, and file-handling workflows for clean local data processing",
+        "Deliver tested, mentor-reviewed Python mini-applications with reproducible coding workflows"
       ],
       "syllabus": [
         {
-          "week": "Weeks 1-2",
+          "stage": "1. Foundations & Tooling",
+          "week": "Weeks 1 to 2",
           "topic": "Foundations",
           "items": [
             "Variables",
@@ -427,25 +493,59 @@
           ]
         },
         {
-          "week": "Weeks 3-4",
-          "topic": "Control flow",
+          "stage": "2. Core Engineering",
+          "week": "Weeks 3 to 6",
+          "topic": "Control flow & Data structures",
           "items": [
             "If/else",
             "Loops",
-            "Functions"
-          ]
-        },
-        {
-          "week": "Weeks 5-6",
-          "topic": "Data structures",
-          "items": [
+            "Functions",
             "Lists",
             "Dicts",
             "File handling"
+          ],
+          "weeks": [
+            {
+              "week": "Weeks 3 to 4",
+              "topic": "Control flow",
+              "items": [
+                "If/else",
+                "Loops",
+                "Functions"
+              ]
+            },
+            {
+              "week": "Weeks 5 to 6",
+              "topic": "Data structures",
+              "items": [
+                "Lists",
+                "Dicts",
+                "File handling"
+              ]
+            }
           ]
         },
         {
-          "week": "Weeks 7-8",
+          "stage": "3. Integration & Security",
+          "week": "Applied Practice",
+          "topic": "Input Validation & Safe File Operations",
+          "items": [
+            "Defensive input checks and structured local file handling conventions"
+          ],
+          "note": "General stage description: Introductory track; dedicated network/API security topics pending curriculum review."
+        },
+        {
+          "stage": "4. Deployment & Observability",
+          "week": "Applied Practice",
+          "topic": "Script Execution & Debugging Workflows",
+          "items": [
+            "Clean terminal execution and reproducible local testing habits"
+          ],
+          "note": "General stage description: Introductory track; cloud deployment topics pending curriculum review."
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "Weeks 7 to 8",
           "topic": "Projects",
           "items": [
             "Calculator",
@@ -465,7 +565,7 @@
       "mode": "Online",
       "duration": "10 weeks",
       "durationWeeks": 10,
-      "shortDesc": "Deep-dive into React ecosystem: hooks, performance, testing, and production patterns.",
+      "shortDesc": "Architect type-safe, high-performance React applications backed by predictable state management, automated test suites, and optimized production builds.",
       "tools": [
         "React",
         "TypeScript",
@@ -475,14 +575,15 @@
         "Vitest"
       ],
       "outcomes": [
-        "Build scalable React apps",
-        "Manage complex state",
-        "Write component tests",
-        "Optimize performance"
+        "Architect scalable React component hierarchies using hooks internals, Context API, and custom hooks",
+        "Implement predictable client and server state synchronization with Redux Toolkit and React Query",
+        "Instrument automated UI unit and integration tests using TypeScript, Vitest, and React Testing Library",
+        "Optimize runtime responsiveness and initial load speed via code splitting, lazy loading, and bundle optimization"
       ],
       "syllabus": [
         {
-          "week": "Weeks 1-3",
+          "stage": "1. Foundations & Tooling",
+          "week": "Weeks 1 to 3",
           "topic": "React deep dive",
           "items": [
             "Hooks internals",
@@ -491,7 +592,8 @@
           ]
         },
         {
-          "week": "Weeks 4-6",
+          "stage": "2. Core Engineering",
+          "week": "Weeks 4 to 6",
           "topic": "State & data",
           "items": [
             "Redux Toolkit",
@@ -500,7 +602,8 @@
           ]
         },
         {
-          "week": "Weeks 7-8",
+          "stage": "3. Integration & Security",
+          "week": "Weeks 7 to 8",
           "topic": "TypeScript & testing",
           "items": [
             "TS with React",
@@ -509,13 +612,23 @@
           ]
         },
         {
-          "week": "Weeks 9-10",
+          "stage": "4. Deployment & Observability",
+          "week": "Weeks 9 to 10",
           "topic": "Performance & build",
           "items": [
             "Code splitting",
             "Lazy loading",
             "Bundle optimization"
           ]
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "Week 10 Review",
+          "topic": "Production Frontend Architecture Review",
+          "items": [
+            "Integrated frontend review validating state patterns, automated test suites, and optimized build output"
+          ],
+          "note": "General stage description: Dedicated standalone capstone project brief pending curriculum review."
         }
       ],
       "color": "cobalt",
@@ -529,7 +642,7 @@
       "mode": "Online",
       "duration": "16 weeks",
       "durationWeeks": 16,
-      "shortDesc": "Build real AI applications: RAG pipelines, fine-tuning, agents, and production deployment.",
+      "shortDesc": "Architect and deploy reliable generative AI systems combining structured RAG pipelines, open-weight LoRA fine-tuning, tool-using agents, and FastAPI services.",
       "tools": [
         "Python",
         "LangChain",
@@ -539,14 +652,15 @@
         "Pinecone"
       ],
       "outcomes": [
-        "Build RAG-based chat applications",
-        "Fine-tune open-source models",
-        "Create tool-using agents",
-        "Deploy AI APIs at scale"
+        "Architect deterministic prompt pipelines and fault-tolerant LLM API integrations grounded in transformer principles",
+        "Implement retrieval-augmented generation (RAG) systems using embeddings, vector databases, and LangChain",
+        "Optimize domain-specific models via LoRA fine-tuning and build structured tool-using ReAct agents",
+        "Deploy and monitor scalable AI endpoints in production using FastAPI and observability workflows"
       ],
       "syllabus": [
         {
-          "week": "Weeks 1-4",
+          "stage": "1. Foundations & Tooling",
+          "week": "Weeks 1 to 4",
           "topic": "LLM foundations",
           "items": [
             "Transformers",
@@ -555,7 +669,8 @@
           ]
         },
         {
-          "week": "Weeks 5-9",
+          "stage": "2. Core Engineering",
+          "week": "Weeks 5 to 9",
           "topic": "RAG & embeddings",
           "items": [
             "Vector DBs",
@@ -564,20 +679,30 @@
           ]
         },
         {
-          "week": "Weeks 10-13",
+          "stage": "3. Integration & Security",
+          "week": "Weeks 10 to 13",
           "topic": "Fine-tuning & agents",
           "items": [
             "LoRA fine-tuning",
             "Tool use",
             "ReAct agents"
+          ],
+          "note": "Placeholder note: Dedicated LLM safety guardrails topic pending curriculum review."
+        },
+        {
+          "stage": "4. Deployment & Observability",
+          "week": "Weeks 14 to 16",
+          "topic": "Production AI Serving & Monitoring",
+          "items": [
+            "FastAPI deployment",
+            "Monitoring"
           ]
         },
         {
-          "week": "Weeks 14-16",
-          "topic": "Production & capstone",
+          "stage": "5. Production Capstone",
+          "week": "Weeks 14 to 16",
+          "topic": "Final AI Engineering Capstone",
           "items": [
-            "FastAPI deployment",
-            "Monitoring",
             "Final project"
           ]
         }
@@ -593,7 +718,7 @@
       "mode": "Online",
       "duration": "8 weeks",
       "durationWeeks": 8,
-      "shortDesc": "Query, analyse, and present data with SQL and BI tools - no prior experience needed.",
+      "shortDesc": "Design query-optimized relational analytics pipelines and interactive business intelligence dashboards that convert operational records into executive metrics.",
       "tools": [
         "PostgreSQL",
         "MySQL",
@@ -602,14 +727,15 @@
         "Excel"
       ],
       "outcomes": [
-        "Write complex SQL queries",
-        "Build interactive dashboards",
-        "Analyse business data",
-        "Tell stories with data"
+        "Implement structured relational queries using SELECT, WHERE, GROUP BY, multi-table JOINs, and subqueries",
+        "Optimize analytical performance through window functions, common table expressions (CTEs), and query tuning",
+        "Architect interactive executive dashboards and KPI views using Power BI and Tableau",
+        "Deliver a documented end-to-end business analytics capstone project verified against real queries"
       ],
       "syllabus": [
         {
-          "week": "Weeks 1-3",
+          "stage": "1. Foundations & Tooling",
+          "week": "Weeks 1 to 3",
           "topic": "SQL fundamentals",
           "items": [
             "SELECT, WHERE, GROUP BY",
@@ -618,7 +744,8 @@
           ]
         },
         {
-          "week": "Weeks 4-5",
+          "stage": "2. Core Engineering",
+          "week": "Weeks 4 to 5",
           "topic": "Advanced queries",
           "items": [
             "Window functions",
@@ -627,15 +754,27 @@
           ]
         },
         {
-          "week": "Weeks 6-7",
+          "stage": "3. Integration & Security",
+          "week": "Weeks 6 to 7",
           "topic": "BI tools",
           "items": [
             "Power BI basics",
             "Tableau charts",
             "Dashboard design"
-          ]
+          ],
+          "note": "Placeholder note: Dedicated row-level security and database access control topics pending curriculum review."
         },
         {
+          "stage": "4. Deployment & Observability",
+          "week": "Reporting Readiness",
+          "topic": "Metric Validation & Dashboard Reliability",
+          "items": [
+            "Cross-checking SQL aggregations against dashboard KPIs before stakeholder distribution"
+          ],
+          "note": "General stage description: Scheduled BI pipeline refresh/monitoring topics pending curriculum review."
+        },
+        {
+          "stage": "5. Production Capstone",
           "week": "Week 8",
           "topic": "Capstone",
           "items": [
@@ -654,7 +793,7 @@
       "mode": "Hybrid",
       "duration": "14 weeks",
       "durationWeeks": 14,
-      "shortDesc": "Build beautiful cross-platform apps for iOS and Android from a single Dart codebase.",
+      "shortDesc": "Architect cross-platform Android and iOS applications from a unified Dart codebase with adaptive interfaces, backend sync, and store release readiness.",
       "tools": [
         "Flutter",
         "Dart",
@@ -663,14 +802,15 @@
         "Android Studio"
       ],
       "outcomes": [
-        "Ship apps to Android & iOS",
-        "Integrate Firebase backend",
-        "Design adaptive UIs",
-        "Publish to app stores"
+        "Implement reactive widget architectures and predictable application state workflows in Dart and Flutter",
+        "Design adaptive cross-platform layouts, Navigation 2.0 routing, and smooth mobile animations",
+        "Integrate Firebase backends, authenticated REST APIs, and persistent offline-capable local storage",
+        "Prepare production builds and deliver an end-to-end mobile capstone application ready for store submission"
       ],
       "syllabus": [
         {
-          "week": "Weeks 1-4",
+          "stage": "1. Foundations & Tooling",
+          "week": "Weeks 1 to 4",
           "topic": "Flutter & Dart basics",
           "items": [
             "Dart language",
@@ -679,7 +819,8 @@
           ]
         },
         {
-          "week": "Weeks 5-9",
+          "stage": "2. Core Engineering",
+          "week": "Weeks 5 to 9",
           "topic": "UI & navigation",
           "items": [
             "Layouts",
@@ -689,7 +830,8 @@
           ]
         },
         {
-          "week": "Weeks 10-12",
+          "stage": "3. Integration & Security",
+          "week": "Weeks 10 to 12",
           "topic": "Backend & data",
           "items": [
             "Firebase",
@@ -698,10 +840,19 @@
           ]
         },
         {
-          "week": "Weeks 13-14",
-          "topic": "Publishing & capstone",
+          "stage": "4. Deployment & Observability",
+          "week": "Weeks 13 to 14",
+          "topic": "Release & Store Preparation",
           "items": [
-            "App store prep",
+            "App store prep"
+          ],
+          "note": "Placeholder note: Dedicated mobile crash telemetry and release monitoring topics pending curriculum review."
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "Weeks 13 to 14",
+          "topic": "Full App Capstone",
+          "items": [
             "Full app project"
           ]
         }
@@ -717,7 +868,7 @@
       "mode": "Online",
       "duration": "10 weeks",
       "durationWeeks": 10,
-      "shortDesc": "Master Kubernetes for running production workloads reliably at any scale.",
+      "shortDesc": "Architect resilient Kubernetes clusters, automate declarative GitOps releases with Helm and ArgoCD, and instrument cluster observability with Prometheus and Grafana.",
       "tools": [
         "Kubernetes",
         "Helm",
@@ -727,14 +878,15 @@
         "GKE/EKS"
       ],
       "outcomes": [
-        "Design and manage K8s clusters",
-        "Deploy with Helm charts",
-        "Implement GitOps with ArgoCD",
-        "Monitor with Prometheus & Grafana"
+        "Architect reliable cluster workloads across Pods, Services, Deployments, ConfigMaps, and Secrets",
+        "Implement reusable Helm release packages, Ingress controllers, and fine-grained Kubernetes network policies",
+        "Deploy automated GitOps delivery pipelines and stateful workloads using ArgoCD, PersistentVolumes, and StatefulSets",
+        "Instrument production cluster telemetry and health dashboards using Prometheus and Grafana"
       ],
       "syllabus": [
         {
-          "week": "Weeks 1-3",
+          "stage": "1. Foundations & Tooling",
+          "week": "Weeks 1 to 3",
           "topic": "K8s fundamentals",
           "items": [
             "Pods, Services, Deployments",
@@ -742,7 +894,8 @@
           ]
         },
         {
-          "week": "Weeks 4-6",
+          "stage": "2. Core Engineering",
+          "week": "Weeks 4 to 6",
           "topic": "Helm & networking",
           "items": [
             "Helm charts",
@@ -751,7 +904,8 @@
           ]
         },
         {
-          "week": "Weeks 7-8",
+          "stage": "3. Integration & Security",
+          "week": "Weeks 7 to 8",
           "topic": "GitOps & storage",
           "items": [
             "ArgoCD",
@@ -760,11 +914,19 @@
           ]
         },
         {
-          "week": "Weeks 9-10",
-          "topic": "Observability & capstone",
+          "stage": "4. Deployment & Observability",
+          "week": "Weeks 9 to 10",
+          "topic": "Observability & telemetry",
           "items": [
             "Prometheus",
-            "Grafana",
+            "Grafana"
+          ]
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "Weeks 9 to 10",
+          "topic": "Production cluster simulation",
+          "items": [
             "Production sim"
           ]
         }
@@ -780,7 +942,7 @@
       "mode": "Offline",
       "duration": "10 weeks",
       "durationWeeks": 10,
-      "shortDesc": "Learn visual communication - branding, layouts, and digital assets - from first principles.",
+      "shortDesc": "Design scalable brand identity systems and campaign-ready digital media assets grounded in typographic systems, visual hierarchy, and structured client briefs.",
       "tools": [
         "Adobe Photoshop",
         "Illustrator",
@@ -788,14 +950,15 @@
         "Figma"
       ],
       "outcomes": [
-        "Design brand identities",
-        "Create social media assets",
-        "Build a design portfolio",
-        "Understand visual hierarchy"
+        "Architect balanced digital compositions grounded in colour theory, typography, and clear visual hierarchy",
+        "Design cohesive brand identities supported by repeatable logo systems and documented style guides",
+        "Produce multi-format digital banners, presentation decks, and campaign graphics aligned to brand rules",
+        "Assemble verified design case studies and client-brief deliverables in a production portfolio"
       ],
       "syllabus": [
         {
-          "week": "Weeks 1-3",
+          "stage": "1. Foundations & Tooling",
+          "week": "Weeks 1 to 3",
           "topic": "Design principles",
           "items": [
             "Colour",
@@ -805,7 +968,8 @@
           ]
         },
         {
-          "week": "Weeks 4-6",
+          "stage": "2. Core Engineering",
+          "week": "Weeks 4 to 6",
           "topic": "Branding",
           "items": [
             "Logo design",
@@ -814,15 +978,27 @@
           ]
         },
         {
-          "week": "Weeks 7-9",
+          "stage": "3. Integration & Security",
+          "week": "Weeks 7 to 9",
           "topic": "Digital assets",
           "items": [
             "Social media design",
             "Banners",
             "Presentations"
-          ]
+          ],
+          "note": "Placeholder note: Cross-channel digital asset integration under visual branding standards."
         },
         {
+          "stage": "4. Deployment & Observability",
+          "week": "Week 10 (Pre-delivery QA)",
+          "topic": "Production Export & Asset Consistency",
+          "items": [
+            "Resolution checks, brand colour verification, and multi-channel asset packaging"
+          ],
+          "note": "General stage description: Dedicated asset governance topics pending curriculum review."
+        },
+        {
+          "stage": "5. Production Capstone",
           "week": "Week 10",
           "topic": "Portfolio",
           "items": [
@@ -859,7 +1035,7 @@
     },
     {
       "q": "Can colleges and companies partner with IST for group training?",
-      "a": "Yes. Inovate Solution Technology actively conducts college collaborations, faculty development programmes, student workshops, and corporate team upskilling across Tamil Nadu and online."
+      "a": "Yes. Inovate Solution Technology actively conducts Academic MoUs & Institutional Partnerships, Faculty Development programs, Executive & Campus Technical Bootcamps, and corporate team upskilling across Tamil Nadu and online."
     },
     {
       "q": "Are weekend batches available for working professionals?",
@@ -874,7 +1050,7 @@
     },
     {
       "label": "Hybrid",
-      "desc": "Mix of in-person workshops and online sessions. Best of both worlds.",
+      "desc": "Blend of in-person studio sessions and live online labs. Flexible scheduling without losing mentor feedback.",
       "icon": "Shuffle"
     },
     {
@@ -1485,18 +1661,18 @@
     "name": "Inovate Institute of Technology",
     "shortName": "Inovate Institute of Technology",
     "companyName": "Inovate Solution Technology",
-    "tagline": "Technology for the way you work, build and learn.",
-    "subtagline": "Bridging software engineering, modern product development, and industry skilling.",
+    "tagline": "Production-Grade Engineering Education & Enterprise Talent Enablement.",
+    "subtagline": "Developing industry-ready software engineers through live product architecture, code reviews, and structured technical mentorship.",
     "phone": "+91 77086 97677",
     "phoneRaw": "+917708697677",
     "email": "ist@inovatesolutiontechnology.in",
     "hrEmail": "hr@inovatesolutiontechnology.in",
     "whatsapp": "917708697677",
-    "address": "MK Complex, 2nd Floor, Chennai Hot Puffs upstairs, K.Pudur, Madurai, Tamil Nadu 625007",
+    "address": "MK Complex, 2nd Floor, K.Pudur, Madurai, Tamil Nadu 625007, India",
     "city": "Madurai, Tamil Nadu 625007, India",
-    "hours": "Mon-Sat, 9:00 AM - 6:00 PM",
+    "hours": "Monday to Saturday, 09:00 to 18:00 IST",
     "officialWebsite": "https://www.inovatesolutiontechnology.in/",
-    "mapUrl": "https://www.google.com/maps/search/?api=1&query=MK%20Complex%202nd%20floor%2C%20Chennai%20Hot%20Puffs%20upstairs%2C%20K.Pudur%2C%20Madurai%2C%20Tamil%20Nadu%20625007",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=MK%20Complex%2C%20K.Pudur%2C%20Madurai%2C%20Tamil%20Nadu%20625007",
     "socials": {
       "linkedin": "https://www.linkedin.com/company/inovate-solution-technology/posts/",
       "instagram": "https://www.instagram.com/inovate_solution_technology/",
@@ -1514,13 +1690,26 @@
       "Database Solutions"
     ],
     "educationOfferings": [
-      "College Collaboration & MoUs",
-      "Student Internships",
-      "Technical Workshops",
-      "Subject Takeover",
-      "Student Capstone Projects",
-      "Placement Preparation"
-    ]
+      "Academic MoUs & Institutional Partnerships",
+      "Industry-Integrated Internship Programs",
+      "Executive & Campus Technical Bootcamps",
+      "Industry-Led Academic Delivery (Credit-Aligned)",
+      "Sponsored Production Capstone Engineering",
+      "Technical Readiness & Placement Enablement"
+    ],
+    "hoursSchedule": {
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "openTime": "09:00",
+      "closeTime": "18:00",
+      "timezone": "Asia/Kolkata"
+    }
   },
   "teamMembers": [
     {
@@ -1557,8 +1746,8 @@
     },
     {
       "year": "Partnership",
-      "event": "College Collaborations & Academic Programs",
-      "detail": "Began conducting industry internships, student workshops, and subject takeover programs for academic institutions across Tamil Nadu."
+      "event": "Academic MoUs & Institutional Partnerships",
+      "detail": "Began delivering Industry-Integrated Internship Programs, Executive & Campus Technical Bootcamps, and Industry-Led Academic Delivery (Credit-Aligned) for institutions across Tamil Nadu."
     },
     {
       "year": "Academy",
@@ -1568,7 +1757,7 @@
     {
       "year": "Present",
       "event": "Continuous Industry-Connected Skilling",
-      "detail": "Empowering developers and creators through project-first roadmaps, real mentor critique, and active placement preparation."
+      "detail": "Empowering developers and creators through structured engineering roadmaps, real mentor critique, and Technical Readiness & Placement Enablement."
     }
   ],
   "values": [
@@ -1605,7 +1794,7 @@
     {
       "id": "career-support",
       "title": "Career support",
-      "desc": "Resume reviews, mock interviews, and a dedicated placement drive. We prep you for the job, not just the course.",
+      "desc": "Resume reviews, mock technical interviews, and Technical Readiness & Placement Enablement to prepare you for engineering roles.",
       "icon": "Briefcase"
     },
     {
@@ -1630,11 +1819,11 @@
   "story": [
     "Inovate Solution Technology (IST) is an IT consulting, custom software development, and digital solutions firm based in Madurai, Tamil Nadu. Having built production platforms - including LMS platforms, Campus Drive Evaluation systems (istems.online), and enterprise applications - we observed the widening gap between traditional academic syllabi and modern engineering reality.",
     "To bridge this divide, we established Inovate Institute of Technology as our dedicated skilling division. We designed the curriculum around a single conviction: the fastest path to technical mastery is working on real briefs, receiving code-level critique from practicing engineers, and deploying working software to production.",
-    "Today, Inovate Solution Technology unites software products, technical services, and academic collaborations. We run industry internships, university workshops, and career tracks that equip learners with genuine engineering capabilities - from Madurai to the global tech ecosystem."
+    "Today, Inovate Solution Technology unites software products, technical services, and Academic MoUs & Institutional Partnerships. We run Industry-Integrated Internship Programs, Executive & Campus Technical Bootcamps, and Structured Career & Placement Tracks that equip learners with genuine engineering capabilities from Madurai to the global tech ecosystem."
   ],
   "home": {
-    "heading": "Build skills. Ship real projects.",
-    "intro": "Learn with practising engineers in Madurai or online. Explore project-based courses and career programs, from your first line of code to your next role."
+    "heading": "Engineering Excellence. Built for Production.",
+    "intro": "Partner with practising software engineers at Inovate Solution Technology. Structured, cohort-based engineering tracks and enterprise upskilling designed around real-world system architecture, CI/CD workflows, and measurable career outcomes."
   },
   "facilities": [
     {
@@ -1759,14 +1948,14 @@
     }
   ],
   "pageCopy": {
-    "coursesTitle": "Course catalogue",
-    "coursesIntro": "Explore tools, compare courses and review the syllabus before choosing a batch.",
-    "programsTitle": "Career programs",
-    "programsIntro": "Follow a month-by-month roadmap with projects, tools and mentor feedback.",
-    "aboutTitle": "About the institute",
-    "whyTitle": "Why learn with us?",
-    "contactTitle": "Talk to admissions",
-    "contactIntro": "Choose a course, ask about a batch or discuss a partnership."
+    "coursesTitle": "Technical Curriculum & Specializations",
+    "coursesIntro": "Evaluate our modular engineering tracks, core technology stacks, and week-by-week competency milestones.",
+    "programsTitle": "Structured Career & Placement Tracks",
+    "programsIntro": "End-to-end engineering roadmaps combining architectural foundations, production capstone delivery, and technical interview readiness.",
+    "aboutTitle": "About Inovate Institute of Technology",
+    "whyTitle": "The IST Engineering Advantage",
+    "contactTitle": "Admissions & Institutional Partnerships",
+    "contactIntro": "Connect with our program advisors for cohort schedules, corporate training, or academic MoU inquiries."
   },
   "istProducts": [
     {
@@ -1838,63 +2027,543 @@
   "services": [
     {
       "id": "internships",
-      "title": "Internships",
-      "shortDesc": "Structured engineering internships with production code reviews, real mentor guidance, and capstone projects.",
-      "category": "Practical Training"
+      "title": "Industry-Integrated Internship Programs",
+      "shortDesc": "Embed aspiring engineers in production-grade sprint cycles with Git code reviews, architecture walkthroughs, and evaluated software deliverables.",
+      "category": "Practical Training",
+      "outcomes": [
+        "Implement production-style feature modules following structured engineering sprint checklists",
+        "Participate in Git pull-request workflows and line-by-line mentor code reviews",
+        "Integrate backend APIs, data validation, and automated verification checks cleanly",
+        "Deploy and document an evaluated internship capstone project ready for technical interviews"
+      ],
+      "syllabus": [
+        {
+          "stage": "1. Foundations & Tooling",
+          "week": "Phase 1",
+          "topic": "Onboarding & Engineering Workflows",
+          "items": [
+            "Repository setup, branching conventions, and environment parity"
+          ]
+        },
+        {
+          "stage": "2. Core Engineering",
+          "week": "Phase 2",
+          "topic": "Feature Implementation Sprints",
+          "items": [
+            "Modular coding tasks guided by practising IST software engineers"
+          ]
+        },
+        {
+          "stage": "3. Integration & Security",
+          "week": "Phase 3",
+          "topic": "API Integration & Code Review",
+          "items": [
+            "Pull-request reviews, input validation, and clean error handling"
+          ]
+        },
+        {
+          "stage": "4. Deployment & Observability",
+          "week": "Phase 4",
+          "topic": "Release Readiness & Diagnostics",
+          "items": [
+            "Staging deployment checks, logging verification, and QA sign-off"
+          ]
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "Phase 5",
+          "topic": "Capstone Evaluation & Certification",
+          "items": [
+            "Final technical demonstration, documentation review, and certificate verification"
+          ]
+        }
+      ]
     },
     {
       "id": "workshops",
-      "title": "Workshops",
-      "shortDesc": "Hands-on technical bootcamps and sprint workshops for colleges and engineering students.",
-      "category": "Bootcamp"
+      "title": "Executive & Campus Technical Bootcamps",
+      "shortDesc": "Deliver intensive, lab-driven engineering sprints designed to accelerate practical adoption of modern development, cloud, and AI architectures.",
+      "category": "Bootcamp",
+      "outcomes": [
+        "Architect focused working prototypes within compressed, mentor-facilitated engineering sprints",
+        "Implement core framework patterns through live coding walkthroughs rather than slide decks",
+        "Validate configuration, security hygiene, and integration steps during guided lab sessions",
+        "Deploy functional workshop deliverables that teams and students can extend post-bootcamp"
+      ],
+      "syllabus": [
+        {
+          "stage": "1. Foundations & Tooling",
+          "week": "Session 1",
+          "topic": "Architecture Briefing & Environment Setup",
+          "items": [
+            "Baseline alignment and standardized workstation configuration"
+          ]
+        },
+        {
+          "stage": "2. Core Engineering",
+          "week": "Session 2",
+          "topic": "Hands-On Core Implementation",
+          "items": [
+            "Live guided build sprints covering primary domain patterns"
+          ]
+        },
+        {
+          "stage": "3. Integration & Security",
+          "week": "Session 3",
+          "topic": "Service Integration & Safeguards",
+          "items": [
+            "Connecting modules, authentication basics, and safe defaults"
+          ]
+        },
+        {
+          "stage": "4. Deployment & Observability",
+          "week": "Session 4",
+          "topic": "Build Verification & Rollout",
+          "items": [
+            "Packaging, deployment walk-throughs, and runtime checks"
+          ]
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "Session 5",
+          "topic": "Sprint Demo & Takeaways",
+          "items": [
+            "Live project review and structured follow-up learning plan"
+          ]
+        }
+      ]
     },
     {
       "id": "subject-takeover",
-      "title": "Subject Takeover",
-      "shortDesc": "Industry engineers deliver syllabus subjects with live code, production context, and lab exercises.",
-      "category": "Academia"
+      "title": "Industry-Led Academic Delivery (Credit-Aligned)",
+      "shortDesc": "Bridge university credit syllabi with current production engineering practices through semester-long instructional delivery and lab evaluations by IST engineers.",
+      "category": "Academia",
+      "outcomes": [
+        "Align university credit-course modules with live industry architectures and repository workflows",
+        "Implement practical laboratory assignments matching institutional academic outcomes",
+        "Evaluate student code quality through continuous milestone assessments and technical vivas",
+        "Deliver documented semester outcomes synchronized with university examination calendars"
+      ],
+      "syllabus": [
+        {
+          "stage": "1. Foundations & Tooling",
+          "week": "Unit 1",
+          "topic": "Syllabus Mapping & Lab Tooling",
+          "items": [
+            "Aligning university syllabus units with modern developer tooling"
+          ]
+        },
+        {
+          "stage": "2. Core Engineering",
+          "week": "Units 2 to 3",
+          "topic": "Core Concept & Code Delivery",
+          "items": [
+            "Industry-contextualized lectures paired with live coding labs"
+          ]
+        },
+        {
+          "stage": "3. Integration & Security",
+          "week": "Unit 4",
+          "topic": "Applied Systems Integration",
+          "items": [
+            "Practical lab exercises connecting theory to multi-layer software"
+          ]
+        },
+        {
+          "stage": "4. Deployment & Observability",
+          "week": "Unit 5",
+          "topic": "Testing, Verification & Lab Audits",
+          "items": [
+            "Continuous internal assessments and runtime debugging drills"
+          ]
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "End Semester",
+          "topic": "Mini-Project & Viva Evaluation",
+          "items": [
+            "Applied semester project review and readiness feedback"
+          ]
+        }
+      ]
     },
     {
       "id": "student-projects",
-      "title": "Student Projects",
-      "shortDesc": "End-to-end guidance for final-year and semester engineering projects with real architecture.",
-      "category": "Projects"
+      "title": "Sponsored Production Capstone Engineering",
+      "shortDesc": "Mentor final-year and semester engineering teams to architect, build, and deploy production-caliber capstone systems backed by real engineering briefs.",
+      "category": "Projects",
+      "outcomes": [
+        "Architect system schemas, API contracts, and clean project documentation before coding begins",
+        "Implement maintainable modular codebases under milestone-based mentor supervision",
+        "Instrument security checks, validation rules, and integration test coverage across core flows",
+        "Deploy functional capstone builds with clean technical documentation for panel reviews"
+      ],
+      "syllabus": [
+        {
+          "stage": "1. Foundations & Tooling",
+          "week": "Phase 1",
+          "topic": "Problem Brief & System Design",
+          "items": [
+            "Scope definition, repository setup, and architecture diagramming"
+          ]
+        },
+        {
+          "stage": "2. Core Engineering",
+          "week": "Phase 2",
+          "topic": "Core Module Construction",
+          "items": [
+            "Iterative backend, frontend, or data pipeline implementation"
+          ]
+        },
+        {
+          "stage": "3. Integration & Security",
+          "week": "Phase 3",
+          "topic": "End-to-End Integration & Hardening",
+          "items": [
+            "Service wiring, validation, and code review remediation"
+          ]
+        },
+        {
+          "stage": "4. Deployment & Observability",
+          "week": "Phase 4",
+          "topic": "Deployment & Verification",
+          "items": [
+            "Staging rollout, health checks, and bug resolution sprints"
+          ]
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "Phase 5",
+          "topic": "Panel Presentation & Portfolio Handoff",
+          "items": [
+            "Final live demonstration, project report QA, and viva preparation"
+          ]
+        }
+      ]
     },
     {
       "id": "technical-training",
       "title": "Technical Training",
-      "shortDesc": "Role-specific technology training in modern stacks for students, graduates, and professionals.",
-      "category": "Career"
+      "shortDesc": "Upskill engineering cohorts and early-career technologists with structured training modules tailored to modern full-stack, data, cloud, and security roles.",
+      "category": "Career",
+      "outcomes": [
+        "Architect clean software modules tailored to target engineering stack benchmarks",
+        "Implement repeatable testing, debugging, and version-control practices in daily workflows",
+        "Integrate external services, data stores, and secure access patterns reliably",
+        "Optimize technical readiness through evaluated sprint assignments and mentor reviews"
+      ],
+      "syllabus": [
+        {
+          "stage": "1. Foundations & Tooling",
+          "week": "Phase 1",
+          "topic": "Baseline Assessment & Setup",
+          "items": [
+            "Skill benchmarking and modern development environment setup"
+          ]
+        },
+        {
+          "stage": "2. Core Engineering",
+          "week": "Phase 2",
+          "topic": "Primary Stack Mastery",
+          "items": [
+            "Structured deep dives into language, framework, and architecture"
+          ]
+        },
+        {
+          "stage": "3. Integration & Security",
+          "week": "Phase 3",
+          "topic": "Integration & Safe Practices",
+          "items": [
+            "Data layer connection, API contracts, and security checklists"
+          ]
+        },
+        {
+          "stage": "4. Deployment & Observability",
+          "week": "Phase 4",
+          "topic": "Automated Checks & Release Workflows",
+          "items": [
+            "Build pipelines, diagnostics, and performance tuning"
+          ]
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "Phase 5",
+          "topic": "Evaluated Track Deliverable",
+          "items": [
+            "Comprehensive capstone build reviewed by senior engineers"
+          ]
+        }
+      ]
     },
     {
       "id": "faculty-development",
       "title": "Faculty Development",
-      "shortDesc": "FDP programs bringing current industry software practices and tools to academic faculty.",
-      "category": "Faculty"
+      "shortDesc": "Equip academic faculty with current software engineering workflows, cloud-native tooling, and AI practices to enrich classroom and laboratory instruction.",
+      "category": "Faculty",
+      "outcomes": [
+        "Integrate modern Git workflows, cloud sandboxes, and AI-era tooling into academic labs",
+        "Design practical project rubrics aligned with contemporary industry architecture standards",
+        "Implement reproducible lab environments for student cohort supervision",
+        "Deliver updated technical modules grounded in real software engineering practices"
+      ],
+      "syllabus": [
+        {
+          "stage": "1. Foundations & Tooling",
+          "week": "Module 1",
+          "topic": "Modern Engineering Landscape",
+          "items": [
+            "Contemporary developer toolchains and repository workflows"
+          ]
+        },
+        {
+          "stage": "2. Core Engineering",
+          "week": "Module 2",
+          "topic": "Applied Stack Walkthroughs",
+          "items": [
+            "Hands-on lab demonstrations across target curriculum stacks"
+          ]
+        },
+        {
+          "stage": "3. Integration & Security",
+          "week": "Module 3",
+          "topic": "Architecture & Code Quality Rubrics",
+          "items": [
+            "Evaluating student projects on structure, safety, and maintainability"
+          ]
+        },
+        {
+          "stage": "4. Deployment & Observability",
+          "week": "Module 4",
+          "topic": "Reproducible Lab Delivery",
+          "items": [
+            "Managing cloud/local sandboxes and grading automation basics"
+          ]
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "Module 5",
+          "topic": "Curriculum Adaptation Workshop",
+          "items": [
+            "Co-designing semester lab blueprints for institutional rollout"
+          ]
+        }
+      ]
     },
     {
       "id": "coding-programs",
       "title": "Coding Programs",
-      "shortDesc": "Foundational and advanced programming tracks focused on problem-solving, algorithms, and clean code.",
-      "category": "Coding"
+      "shortDesc": "Develop algorithmic problem-solving discipline, clean code architecture, and production debugging fluency across foundational and competitive tracks.",
+      "category": "Coding",
+      "outcomes": [
+        "Implement clean, bug-resistant algorithms across core data structures and recursion patterns",
+        "Optimize runtime complexity and memory usage through systematic profiling and refactoring",
+        "Architect modular multi-file programs rather than single-script throwaway code",
+        "Validate solutions under timed problem-solving assessments and peer code reviews"
+      ],
+      "syllabus": [
+        {
+          "stage": "1. Foundations & Tooling",
+          "week": "Stage 1",
+          "topic": "Syntax, Complexity & Tooling",
+          "items": [
+            "Language precision, Big-O foundations, and debugger fluency"
+          ]
+        },
+        {
+          "stage": "2. Core Engineering",
+          "week": "Stage 2",
+          "topic": "Data Structures & Algorithms",
+          "items": [
+            "Arrays, hash maps, trees, graphs, and dynamic patterns"
+          ]
+        },
+        {
+          "stage": "3. Integration & Security",
+          "week": "Stage 3",
+          "topic": "Modular Design & Edge-Case Handling",
+          "items": [
+            "Clean interfaces, defensive boundary checks, and unit tests"
+          ]
+        },
+        {
+          "stage": "4. Deployment & Observability",
+          "week": "Stage 4",
+          "topic": "Profiling & Code Refactoring",
+          "items": [
+            "Latency diagnostics, readability audits, and test automation"
+          ]
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "Stage 5",
+          "topic": "Evaluated Engineering Assessment",
+          "items": [
+            "Timed coding evaluations and clean repository submission"
+          ]
+        }
+      ]
     },
     {
       "id": "placement-preparation",
-      "title": "Placement Preparation",
-      "shortDesc": "Technical interview preparation, architecture rounds, mock coding sprints, and portfolio audits.",
-      "category": "Career"
+      "title": "Technical Readiness & Placement Enablement",
+      "shortDesc": "Prepare engineering graduates for technical hiring evaluations through architecture walkthroughs, mock coding interviews, and verified project portfolio audits.",
+      "category": "Career",
+      "outcomes": [
+        "Articulate system design trade-offs, database schemas, and project architectures clearly in interviews",
+        "Implement live algorithmic and debugging solutions cleanly under structured interview constraints",
+        "Optimize engineering resumes and GitHub project portfolios around verifiable deliverables",
+        "Demonstrate technical communication maturity across realistic multi-round mock interviews"
+      ],
+      "syllabus": [
+        {
+          "stage": "1. Foundations & Tooling",
+          "week": "Phase 1",
+          "topic": "Portfolio & Resume Audit",
+          "items": [
+            "Structuring repositories, READMEs, and technical impact statements"
+          ]
+        },
+        {
+          "stage": "2. Core Engineering",
+          "week": "Phase 2",
+          "topic": "Core CS & Problem-Solving Sprints",
+          "items": [
+            "Focused coding rounds, SQL queries, and language fundamentals"
+          ]
+        },
+        {
+          "stage": "3. Integration & Security",
+          "week": "Phase 3",
+          "topic": "Architecture & System Defense",
+          "items": [
+            "Explaining APIs, auth flows, and schema decisions cleanly"
+          ]
+        },
+        {
+          "stage": "4. Deployment & Observability",
+          "week": "Phase 4",
+          "topic": "Debugging & Production Scenarios",
+          "items": [
+            "Incident triage drills and build/deployment reasoning"
+          ]
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "Phase 5",
+          "topic": "Mock Interview Panels",
+          "items": [
+            "Multi-round mock evaluations with written mentor feedback"
+          ]
+        }
+      ]
     },
     {
       "id": "college-collaboration",
-      "title": "College Collaboration",
-      "shortDesc": "Institutional MoUs, lab setups, guest lectures, and curriculum enhancement partnerships.",
-      "category": "Institutional"
+      "title": "Academic MoUs & Institutional Partnerships",
+      "shortDesc": "Establish structured multi-year institutional partnerships uniting industry guest sessions, laboratory alignment, faculty upskilling, and applied student capstones.",
+      "category": "Institutional",
+      "outcomes": [
+        "Architect tailored semester and multi-year skill roadmaps aligned with department objectives",
+        "Implement co-branded technical labs, bootcamps, and project mentoring across academic cohorts",
+        "Establish continuous industry-academia feedback loops connecting faculty and engineers",
+        "Deliver measurable student portfolio outcomes documented for institutional accreditation"
+      ],
+      "syllabus": [
+        {
+          "stage": "1. Foundations & Tooling",
+          "week": "Phase 1",
+          "topic": "MoU Scoping & Department Alignment",
+          "items": [
+            "Needs assessment, lab audits, and academic calendar integration"
+          ]
+        },
+        {
+          "stage": "2. Core Engineering",
+          "week": "Phase 2",
+          "topic": "Coordinated Cohort Delivery",
+          "items": [
+            "Technical tracks, guest lectures, and structured coding sprints"
+          ]
+        },
+        {
+          "stage": "3. Integration & Security",
+          "week": "Phase 3",
+          "topic": "Faculty Enablement & Capstone Mentorship",
+          "items": [
+            "Joint supervision of student teams and curriculum updates"
+          ]
+        },
+        {
+          "stage": "4. Deployment & Observability",
+          "week": "Phase 4",
+          "topic": "Outcome Tracking & Reporting",
+          "items": [
+            "Attendance, project completion, and skill-progression reports"
+          ]
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "Phase 5",
+          "topic": "Annual Showcase & Renewal Review",
+          "items": [
+            "Institutional demo day and next-cycle roadmap calibration"
+          ]
+        }
+      ]
     },
     {
       "id": "industry-interaction",
       "title": "Industry Interaction",
-      "shortDesc": "Connecting academic classrooms with engineering practitioners through tech talks and code reviews.",
-      "category": "Industry"
+      "shortDesc": "Connect engineering campuses directly with practising software architects through technical seminars, product walkthroughs, and candid code-review clinics.",
+      "category": "Industry",
+      "outcomes": [
+        "Understand real-world software lifecycle trade-offs directly from active engineering leads",
+        "Evaluate live production system architectures beyond textbook abstractions",
+        "Benchmark personal code quality and career readiness expectations against industry standards",
+        "Engage in structured Q&A clinics addressing engineering roles, tooling, and specialization paths"
+      ],
+      "syllabus": [
+        {
+          "stage": "1. Foundations & Tooling",
+          "week": "Part 1",
+          "topic": "Industry Context Briefing",
+          "items": [
+            "How modern engineering teams scope, plan, and ship software"
+          ]
+        },
+        {
+          "stage": "2. Core Engineering",
+          "week": "Part 2",
+          "topic": "Live Architecture Walkthrough",
+          "items": [
+            "Dissecting production API, frontend, cloud, or AI workflows"
+          ]
+        },
+        {
+          "stage": "3. Integration & Security",
+          "week": "Part 3",
+          "topic": "Quality, Reviews & Security Mindset",
+          "items": [
+            "How pull requests, testing, and security checks work on real teams"
+          ]
+        },
+        {
+          "stage": "4. Deployment & Observability",
+          "week": "Part 4",
+          "topic": "Operations & Team Collaboration",
+          "items": [
+            "Incident response, documentation habits, and cross-team delivery"
+          ]
+        },
+        {
+          "stage": "5. Production Capstone",
+          "week": "Part 5",
+          "topic": "Interactive Q&A & Next Steps",
+          "items": [
+            "Candid mentorship dialogue and specialization guidance"
+          ]
+        }
+      ]
     }
   ],
   "announcement": {

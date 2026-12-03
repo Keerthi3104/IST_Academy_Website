@@ -1,10 +1,26 @@
 /**
- * Inovate Institute of Technology - Navigation, Utility Strip, Mega-Menu & Search
+ * Inovate Institute of Technology - Navigation, Live Hours, Mega-Menu & Search
  */
 
 import { showToast } from './animations.js?v=14';
 
-export function computeIndiaWorkingHours() {
+let _navSiteInfo = null;
+
+function _parseHhMm(str, fallbackMins) {
+  if (!str || typeof str !== 'string' || !str.includes(':')) return fallbackMins;
+  const [h, m] = str.split(':').map(n => parseInt(n, 10));
+  if (Number.isNaN(h) || Number.isNaN(m)) return fallbackMins;
+  return h * 60 + m;
+}
+
+export function computeIndiaWorkingHours(siteOverride) {
+  const site = siteOverride || _navSiteInfo || {};
+  const sched = site.hoursSchedule || {};
+  const allowedDays = Array.isArray(sched.days) && sched.days.length ? sched.days : [1, 2, 3, 4, 5, 6];
+  const openMins = _parseHhMm(sched.openTime, 9 * 60);
+  const closeMins = _parseHhMm(sched.closeTime, 18 * 60);
+  const displayHours = site.hours || 'Monday to Saturday, 09:00 to 18:00 IST';
+
   // Current time in IST (UTC+5:30)
   const now = new Date();
   const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
@@ -15,44 +31,53 @@ export function computeIndiaWorkingHours() {
   const minutes = istTime.getMinutes();
   const currentMins = hours * 60 + minutes;
 
-  const openMins = 9 * 60;   // 9:00 AM
-  const closeMins = 18 * 60; // 6:00 PM
-
-  const isWorkingDay = (day >= 1 && day <= 6); // Mon-Sat
+  const isWorkingDay = allowedDays.includes(day);
   const isOpen = isWorkingDay && (currentMins >= openMins && currentMins < closeMins);
 
   if (isOpen) {
     return {
       isOpen: true,
       text: 'Open now',
-      subtext: 'Mon-Sat, 9:00 AM - 6:00 PM'
+      subtext: displayHours
     };
   } else {
-    let nextOpenMsg = 'Opens Mon 9:00 AM';
+    let nextOpenMsg = 'Opens Monday 09:00 IST';
     if (day === 0) {
-      nextOpenMsg = 'Opens Mon 9:00 AM';
+      nextOpenMsg = 'Opens Monday 09:00 IST';
     } else if (currentMins < openMins) {
-      nextOpenMsg = 'Opens today 9:00 AM';
+      nextOpenMsg = 'Opens today 09:00 IST';
     } else if (day === 6) {
-      nextOpenMsg = 'Opens Mon 9:00 AM';
+      nextOpenMsg = 'Opens Monday 09:00 IST';
     } else {
-      nextOpenMsg = 'Opens tomorrow 9:00 AM';
+      nextOpenMsg = 'Opens tomorrow 09:00 IST';
     }
     return {
       isOpen: false,
       text: 'Closed now',
-      subtext: nextOpenMsg
+      subtext: `${nextOpenMsg} (${displayHours})`
     };
   }
 }
 
+export function refreshLiveStatusBadges() {
+  const status = computeIndiaWorkingHours();
+  const html = `<span class="status-dot"></span><span>${status.text} &bull; ${status.subtext}</span>`;
+  ['footerLiveBadge', 'mobileLiveBadge', 'contactLiveBadge'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.className = `live-status-badge ${status.isOpen ? 'is-open' : 'is-closed'}`;
+      el.innerHTML = html;
+    }
+  });
+}
+
+window.refreshLiveStatusBadges = refreshLiveStatusBadges;
+
 export function initNav(contentData) {
+  _navSiteInfo = (contentData && contentData.site) ? contentData.site : null;
   const header = document.getElementById('floatingHeader');
-  const utilityBar = document.getElementById('topUtilityBar');
   const toggleBtn = document.getElementById('mobileNavToggle');
   const drawer = document.getElementById('mobileDrawer');
-  const liveBadge = document.getElementById('liveStatusBadge');
-  const mobileLiveBadge = document.getElementById('mobileLiveBadge');
   const navActivePill = document.getElementById('navActivePill');
   const bottomProgress = document.getElementById('navbarBottomProgress');
   const searchOverlay = document.getElementById('searchOverlay');
@@ -63,38 +88,9 @@ export function initNav(contentData) {
 
   if (!header) return;
 
-  // 1. Live Working Hours Badge
-  function updateLiveStatus() {
-    const status = computeIndiaWorkingHours();
-    const html = `<span class="status-dot"></span><span>${status.text} &bull; ${status.subtext}</span>`;
-    
-    if (liveBadge) {
-      liveBadge.className = `live-status-badge ${status.isOpen ? 'is-open' : 'is-closed'}`;
-      liveBadge.innerHTML = html;
-    }
-    if (mobileLiveBadge) {
-      mobileLiveBadge.className = `live-status-badge ${status.isOpen ? 'is-open' : 'is-closed'}`;
-      mobileLiveBadge.innerHTML = html;
-    }
-  }
-  updateLiveStatus();
-  setInterval(updateLiveStatus, 30000); // Check every 30s
-
-  // Copy Buttons in Top Bar
-  document.querySelectorAll('[data-copy]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const val = btn.dataset.copy;
-      if (val) {
-        navigator.clipboard.writeText(val).then(() => {
-          showToast(`Copied to clipboard: ${val}`, 'info', 2500);
-        }).catch(() => {
-          showToast(`Copied: ${val}`, 'info', 2500);
-        });
-      }
-    });
-  });
+  // 1. Live Working Hours Badge (Footer, Mobile Drawer, Contact Page)
+  refreshLiveStatusBadges();
+  setInterval(refreshLiveStatusBadges, 30000); // Check every 30s
 
   // 2. Courses Mega-Menu (3-Column Layout) & Dropdown Controllers (Hover Intent + Menu-Aim)
   initMegaMenu(contentData);
@@ -106,15 +102,6 @@ export function initNav(contentData) {
 
   function updateNavScroll() {
     const currentScrollY = window.scrollY;
-
-    // Utility bar hides on scroll down, returns at top
-    if (utilityBar) {
-      if (currentScrollY > 40 && currentScrollY > lastScrollY) {
-        utilityBar.style.transform = 'translateY(-100%)';
-      } else {
-        utilityBar.style.transform = 'translateY(0)';
-      }
-    }
 
     // Shrink header style when scrolled past 20px
     const wasScrolled = header.classList.contains('is-scrolled');
@@ -1075,7 +1062,7 @@ function initSearchOverlay(contentData) {
     }
 
     if (programs.length > 0) {
-      html += `<div class="search-group-title">Career Programs (${programs.length})</div>`;
+      html += `<div class="search-group-title">Structured Career Tracks (${programs.length})</div>`;
       programs.forEach(p => {
         html += `
           <a href="/programs/${p.id}" class="search-item" data-url="/programs/${p.id}" data-link>

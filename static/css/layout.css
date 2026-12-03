@@ -27,8 +27,9 @@
    FLOATING NAVBAR
    ========================================================================== */
 .floating-header {
-  position: fixed;
-  top: var(--space-4);
+  position: sticky;
+  top: 12px;
+  margin-top: 12px;
   left: 0;
   right: 0;
   z-index: 900;
@@ -326,13 +327,19 @@
   inset: 0;
   background-color: var(--color-white);
   z-index: 850;
-  padding: 90px var(--space-6) var(--space-8);
+  padding: calc(var(--header-height, 76px) + 16px) var(--space-6) var(--space-8);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   transform: translateX(100%);
   transition: transform var(--duration-normal) var(--ease-spring);
+}
+
+@media (max-width: 768px) {
+  .mobile-drawer {
+    padding-bottom: 92px;
+  }
 }
 
 .mobile-drawer.is-open {
@@ -417,6 +424,21 @@
   font-size: var(--font-size-sm);
   color: var(--color-muted);
   max-width: 320px;
+}
+
+.footer-company-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+  width: fit-content;
+}
+
+.footer-company-link:hover {
+  text-decoration: underline;
 }
 
 .footer-social-links {

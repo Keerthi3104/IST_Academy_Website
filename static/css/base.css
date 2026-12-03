@@ -63,6 +63,10 @@ h2 { font-size: clamp(1.625rem, 3vw + 0.5rem, 2.375rem); }
 h3 { font-size: clamp(1.25rem, 2vw + 0.25rem, 1.625rem); }
 h4 { font-size: 1.125rem; font-weight: 600; }
 
+[id] {
+  scroll-margin-top: var(--sticky-top, 84px);
+}
+
 p {
   color: var(--color-muted);
   line-height: var(--line-height-normal);

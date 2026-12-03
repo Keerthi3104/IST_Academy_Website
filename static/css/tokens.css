@@ -95,15 +95,17 @@
   --duration-slow: 450ms;
 
   /* Header Dimensions & Content Offset */
-  --header-height: 103px;
-  --header-clearance: 28px;
+  --header-height: 76px;
+  --header-clearance: 24px;
   --header-offset: var(--header-clearance);
+  --sticky-top: 84px;
 }
 
 @media (max-width: 900px) {
   :root {
-    --header-height: 99px;
-    --header-clearance: 18px;
+    --header-height: 76px;
+    --header-clearance: 16px;
     --header-offset: var(--header-clearance);
+    --sticky-top: 80px;
   }
 }

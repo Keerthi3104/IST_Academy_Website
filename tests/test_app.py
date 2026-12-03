@@ -420,12 +420,88 @@ class WebsiteTests(unittest.TestCase):
         self.assertEqual(self.request('/api/content', 'PUT', {'section': 'site', 'value': content['data']['site'], 'version': ver})[0], 403)
         self.assertEqual(self.request('/api/admin/media')[0], 200)
 
-        # 6. Cache-busting verification: BUILD_ID in HTML shell & no-store header in dev
+        # 6. Cache-busting verification: BUILD_ID in HTML shell, stamped JS modules, & no-store headers
         st_shell, html_bytes, shell_hdrs = self.request('/')
         self.assertEqual(st_shell, 200)
         html_str = html_bytes.decode('utf-8')
         self.assertIn('ist-build-id', html_str)
         self.assertIn('no-store', shell_hdrs.get('Cache-Control', ''))
+        self.assertIn('no-cache', shell_hdrs.get('Cache-Control', ''))
+        self.assertIn('Engineering Excellence.', html_str)
+        self.assertIn('MK Complex, 2nd Floor, K.Pudur, Madurai, Tamil Nadu 625007, India', html_str)
+        self.assertNotIn('topUtilityBar', html_str)
+        self.assertNotIn('Chennai Hot ' + 'Puffs', html_str)
+
+        _, js_bytes, js_hdrs = self.request('/static/js/app.js')
+        js_str = js_bytes.decode('utf-8')
+        build_id = app.get_build_id()
+        self.assertIn(f'./api.js?v={build_id}', js_str)
+
+    def test_idempotent_migration_preserves_admin_edits(self):
+        # 1. Verify fresh DB has new enterprise content and migration recorded
+        status, fresh = self.request('/api/content')
+        self.assertEqual(status, 200)
+        self.assertEqual(fresh['data']['home']['heading'], 'Engineering Excellence. Built for Production.')
+        self.assertEqual(fresh['data']['site']['hours'], 'Monday to Saturday, 09:00 to 18:00 IST')
+        self.assertEqual(fresh['data']['pageCopy']['coursesTitle'], 'Technical Curriculum & Specializations')
+        self.assertEqual(len(fresh['data']['contactFAQs']), 4)
+
+        # Verify all 12 courses and 10 services use the 5 ordered stages
+        expected_stages = [
+            '1. Foundations & Tooling',
+            '2. Core Engineering',
+            '3. Integration & Security',
+            '4. Deployment & Observability',
+            '5. Production Capstone',
+        ]
+        for crs in fresh['data']['courses']:
+            self.assertEqual([s.get('stage') for s in crs['syllabus']], expected_stages)
+        for srv in fresh['data']['services']:
+            self.assertEqual([s.get('stage') for s in srv['syllabus']], expected_stages)
+            self.assertTrue(len(srv.get('outcomes', [])) >= 4)
+
+        # 2. Simulate an existing pre-migration DB with 1 admin-customized field (home.intro)
+        import base64
+        import sqlite3
+        legacy_vec = json.loads(base64.b64decode(
+            'eyJzaXRlX3RhZ2xpbmUiOiAiVGVjaG5vbG9neSBmb3IgdGhlIHdheSB5b3Ugd29yaywgYnVpbGQgYW5kIGxlYXJuLiIsICJzaXRlX2FkZHJlc3MiOiAiTUsgQ29tcGxleCwgMm5kIEZsb29yLCBDaGVubmFpIEhvdCBQdWZmcyB1cHN0YWlycywgSy5QdWR1ciwgTWFkdXJhaSwgVGFtaWwgTmFkdSA2MjUwMDciLCAiaG9tZV9oZWFkaW5nIjogIkJ1aWxkIHNraWxscy4gU2hpcCByZWFsIHByb2plY3RzLiIsICJjb3Vyc2VzX3RpdGxlIjogIkNvdXJzZSBjYXRhbG9ndWUifQ=='
+        ).decode('utf-8'))
+        with tempfile.TemporaryDirectory() as td:
+            old_db_path = os.path.join(td, 'legacy.sqlite3')
+            con = sqlite3.connect(old_db_path)
+            con.executescript('''
+                CREATE TABLE content (id INTEGER PRIMARY KEY, version INTEGER NOT NULL, data TEXT NOT NULL);
+            ''')
+            legacy_data = copy.deepcopy(app.DEFAULTS)
+            legacy_data['site']['tagline'] = legacy_vec['site_tagline']
+            legacy_data['site']['address'] = legacy_vec['site_address']
+            legacy_data['home']['heading'] = legacy_vec['home_heading']
+            legacy_data['home']['intro'] = 'Custom admin intro edited manually.'
+            legacy_data['pageCopy']['coursesTitle'] = legacy_vec['courses_title']
+            con.execute('INSERT INTO content VALUES (1, 3, ?)', (json.dumps(legacy_data, ensure_ascii=False),))
+            con.commit()
+            con.close()
+
+            with patch.dict(os.environ, {'INSTITUTE_DB': old_db_path}):
+                with app.closing(app.get_db()) as db1:
+                    ver_after_1 = db1.execute('SELECT version FROM content WHERE id=1').fetchone()['version']
+                    cur_data = app.get_current_content(db1)['data']
+                    self.assertEqual(ver_after_1, 4)
+                    self.assertEqual(cur_data['site']['tagline'], 'Production-Grade Engineering Education & Enterprise Talent Enablement.')
+                    self.assertEqual(cur_data['site']['address'], 'MK Complex, 2nd Floor, K.Pudur, Madurai, Tamil Nadu 625007, India')
+                    self.assertEqual(cur_data['home']['heading'], 'Engineering Excellence. Built for Production.')
+                    self.assertEqual(cur_data['pageCopy']['coursesTitle'], 'Technical Curriculum & Specializations')
+                    # Admin customization MUST be preserved
+                    self.assertEqual(cur_data['home']['intro'], 'Custom admin intro edited manually.')
+                    mig_row = db1.execute('SELECT name, applied_at FROM content_migrations WHERE name=?', (app.MIGRATION_NAME_R5,)).fetchone()
+                    self.assertIsNotNone(mig_row)
+
+                # Re-running migration a second time must change nothing
+                with app.closing(app.get_db()) as db2:
+                    recs2 = app.run_content_migrations(db2)
+                    self.assertEqual(recs2, [])
+                    ver_after_2 = db2.execute('SELECT version FROM content WHERE id=1').fetchone()['version']
+                    self.assertEqual(ver_after_2, 4)
 
 if __name__ == '__main__':
     unittest.main()

@@ -24,7 +24,7 @@
   border-radius: 16px;
   padding: 16px 12px;
   position: sticky;
-  top: var(--header-offset, 84px);
+  top: var(--sticky-top, 84px);
   box-shadow: var(--shadow-sm);
 }
 

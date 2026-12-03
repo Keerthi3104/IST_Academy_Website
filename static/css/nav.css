@@ -1,50 +1,22 @@
 /* ==========================================================================
-   Inovate Institute of Technology - Navigation, Utility Strip & Search Styles
+   Inovate Institute of Technology - Navigation, Mega-Menu & Search Styles
    ========================================================================== */
 
-/* 1. TOP UTILITY STRIP */
-.top-utility-bar {
-  position: relative;
-  z-index: 950;
-  background: var(--color-dark);
-  color: #94a3b8;
-  font-size: 0.75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
-}
-
-.top-utility-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 38px;
-}
-
-.top-utility-left,
-.top-utility-right {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.top-utility-divider {
-  width: 1px;
-  height: 14px;
-  background: rgba(255, 255, 255, 0.15);
-}
-
-/* Live Open / Closed Badge */
+/* 1. LIVE OPEN / CLOSED HOURS BADGE (Footer, Contact Page, Mobile Drawer) */
 .live-status-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: -0.01em;
-  padding: 3px 8px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: all 0.3s ease;
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+  width: fit-content;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
 }
 
 .status-dot {
@@ -53,139 +25,35 @@
   border-radius: 50%;
   display: inline-block;
   background: #94a3b8;
+  flex-shrink: 0;
+}
+
+.live-status-badge.is-open {
+  color: #047857;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
 }
 
 .live-status-badge.is-open .status-dot {
   background: #10b981;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
   animation: pulseGreen 2.2s infinite;
 }
 
-.live-status-badge.is-open {
-  color: #34d399;
+.live-status-badge.is-closed {
+  color: #b45309;
+  background: #fffbeb;
+  border-color: #fde68a;
 }
 
 .live-status-badge.is-closed .status-dot {
   background: #f59e0b;
 }
 
-.live-status-badge.is-closed {
-  color: #fbbf24;
-}
-
 @keyframes pulseGreen {
   0% { transform: scale(0.95); opacity: 0.8; }
   50% { transform: scale(1.2); opacity: 1; }
   100% { transform: scale(0.95); opacity: 0.8; }
-}
-
-/* Utility Contact Items */
-.top-utility-contact {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.top-utility-link {
-  color: #cbd5e1;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: color 0.2s ease;
-  font-weight: 500;
-}
-
-.top-utility-link:hover {
-  color: #ffffff;
-}
-
-.top-icon {
-  width: 13px;
-  height: 13px;
-  color: var(--color-cyan);
-}
-
-.btn-copy-tiny {
-  background: transparent;
-  border: none;
-  color: #64748b;
-  cursor: pointer;
-  padding: 2px 4px;
-  border-radius: 3px;
-  display: inline-flex;
-  align-items: center;
-  transition: all 0.2s ease;
-}
-
-.btn-copy-tiny:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
-}
-
-/* Social links in top bar */
-.top-social-links {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.top-social-links a {
-  color: #94a3b8;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.2s ease, transform 0.2s ease;
-}
-
-.top-social-links a:hover {
-  color: #ffffff;
-  transform: translateY(-1px);
-}
-
-.company-site-link {
-  color: var(--color-cyan);
-  text-decoration: none;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  transition: opacity 0.2s ease;
-}
-
-.company-site-link:hover {
-  text-decoration: underline;
-  opacity: 0.9;
-}
-
-@media (max-width: 900px) {
-  .top-utility-contact,
-  .top-utility-divider,
-  .top-social-links,
-  .company-site-link {
-    display: none !important;
-  }
-  .top-utility-inner {
-    justify-content: space-between;
-    height: 34px;
-    padding: 0 12px;
-  }
-  .mobile-top-call-btn {
-    display: inline-flex !important;
-    align-items: center;
-    gap: 4px;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    color: #ffffff;
-    background: var(--primary);
-    padding: 3px 8px;
-    border-radius: var(--radius-pill);
-    text-decoration: none;
-  }
-}
-
-.mobile-top-call-btn {
-  display: none;
 }
 
 /* 2. OPTIONAL ANNOUNCEMENT BAR */
@@ -228,6 +96,7 @@
 .floating-header {
   position: sticky;
   top: 12px;
+  margin-top: 12px;
   z-index: 900;
   display: flex;
   justify-content: center;
@@ -434,8 +303,9 @@
 }
 
 .services-dropdown-menu {
-  min-width: 520px;
-  padding: 12px;
+  min-width: 620px;
+  max-width: min(680px, 92vw);
+  padding: 14px;
 }
 
 .services-dropdown-grid {
@@ -774,7 +644,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: 80px 16px 24px;
+  padding: max(76px, 8vh) 16px 24px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;

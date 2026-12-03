@@ -146,7 +146,8 @@ STATUS = ('New', 'Contacted', 'Closed')
 ROLES = ('admin', 'counselor', 'editor')
 OPTIONAL_ITEM_KEYS = {
     'published', 'faqCategory', 'whoFor', 'prerequisites',
-    'courseFaqs', 'sampleDay', 'projects', 'order', 'active', 'id'
+    'courseFaqs', 'sampleDay', 'projects', 'order', 'active', 'id',
+    'hoursSchedule', 'outcomes', 'syllabus', 'stage', 'weeks', 'note'
 }
 
 # Public web page routes that serve the single-page application shell
@@ -279,6 +280,11 @@ def get_db():
             entity_id TEXT DEFAULT '',
             detail TEXT DEFAULT ''
         );
+        CREATE TABLE IF NOT EXISTS content_migrations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT UNIQUE NOT NULL,
+            applied_at TEXT NOT NULL
+        );
     ''')
     # Safely migrate sessions columns if upgrading existing DB
     cols = {r['name'] for r in db.execute('PRAGMA table_info(sessions)').fetchall()}
@@ -294,7 +300,285 @@ def get_db():
 
     db.execute('INSERT OR IGNORE INTO content VALUES (1, 1, ?)', (json.dumps(DEFAULTS, ensure_ascii=False),))
     db.commit()
+    run_content_migrations(db)
     return db
+
+MIGRATION_NAME_R5 = '2026-12-r5-enterprise-content-v1'
+
+def _hash_seed(val):
+    if isinstance(val, str):
+        norm = ' '.join(val.split()).strip()
+    else:
+        norm = json.dumps(val, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(norm.encode('utf-8')).hexdigest()[:16]
+
+# SHA-256 baseline digests for safe admin-preserving idempotent DB migration
+OLD_SEED_HASHES = {
+    'site.tagline': ['103dc82ccf801b22'],
+    'site.subtagline': ['7eb207779c9b2ec4'],
+    'site.address': ['216d2a71c3a9b65d', '1ca322982fd5952a'],
+    'site.mapUrl': ['90340a38a859c68a'],
+    'site.hours': ['637542fc4d7dd2b6', 'c8d7ee5c64095a10'],
+    'site.educationOfferings': ['a6bc8710b349850f'],
+    'home.heading': ['2504fa174fca6405'],
+    'home.intro': ['b19997c7e1709f1e'],
+    'pageCopy.coursesTitle': ['a651ebe467ae5915'],
+    'pageCopy.coursesIntro': ['482937090d00b31c'],
+    'pageCopy.programsTitle': ['81089a5161dc3ec9'],
+    'pageCopy.programsIntro': ['b6d1ea4fb074f99a'],
+    'pageCopy.aboutTitle': ['8538db1c5f072643'],
+    'pageCopy.whyTitle': ['efff35fd63ac1a18'],
+    'pageCopy.contactTitle': ['31100e11552d5728'],
+    'pageCopy.contactIntro': ['41b13e091f816ac7'],
+    'counters': ['30e446deecd2669b'],
+    'contactFAQs': ['34e208288c3d5895'],
+}
+
+OLD_COURSE_HASHES = {
+    'fullstack-web': {'shortDesc': '768c75ea3613a241', 'outcomes': '7f2317e9b2f74e0d'},
+    'data-science': {'shortDesc': '71e6c71a526be51a', 'outcomes': '05fbcf088f84c570'},
+    'ui-ux-design': {'shortDesc': 'bea887030c4cd088', 'outcomes': 'd448035c7de36d76'},
+    'cloud-devops': {'shortDesc': 'fe4117a9de23be46', 'outcomes': '7c808f0d27a38357'},
+    'cybersecurity': {'shortDesc': '6b81e84cf17f8020', 'outcomes': '7297deb206c773c4'},
+    'python-basics': {'shortDesc': '0125563931881452', 'outcomes': '38f1a7c402d35ce2'},
+    'react-advanced': {'shortDesc': 'c6bddfd79eb7d4ba', 'outcomes': '4ed476c9b29f23e8'},
+    'ai-engineering': {'shortDesc': '9ef496bd42abec4c', 'outcomes': 'e3908b2891b8cb51'},
+    'sql-data-analytics': {'shortDesc': '6a0be8c07b407611', 'outcomes': '50225f5904b57ac3'},
+    'mobile-flutter': {'shortDesc': 'b58cb3286425a1e3', 'outcomes': '630552925e0d0677'},
+    'devops-kubernetes': {'shortDesc': '765824d20cda34d6', 'outcomes': '4cc002ba1459f56d'},
+    'graphic-design': {'shortDesc': '510b8e4460fed50f', 'outcomes': 'd83eb5542d961903'},
+}
+
+OLD_SERVICE_HASHES = {
+    'internships': {'title': 'fdace68f2395fbf8', 'shortDesc': '7e72bc720e9159b0'},
+    'workshops': {'title': '1e96eaa7aca1dc57', 'shortDesc': '8193256fbe0e8557'},
+    'subject-takeover': {'title': '2753b10ee740f187', 'shortDesc': 'b95da2aa677cf8b1'},
+    'student-projects': {'title': '30d4d71f31c706e8', 'shortDesc': '334b9f2e84b0cf6a'},
+    'technical-training': {'title': '370efcd43d6b53e9', 'shortDesc': '209b94ca16d7eab1'},
+    'faculty-development': {'title': 'a6ecbdf2b1b53152', 'shortDesc': '6e67cb53e2d51d93'},
+    'coding-programs': {'title': '7a0093826523ec12', 'shortDesc': 'ebfe0d3b6eb87f6a'},
+    'placement-preparation': {'title': 'f937e0597d7e927e', 'shortDesc': '392ecdff6ce40d6d'},
+    'college-collaboration': {'title': '898f0058fb7dc915', 'shortDesc': 'ea42405682107b0e'},
+    'industry-interaction': {'title': '5d171a125dcb9295', 'shortDesc': '35c887781279e3e1'},
+}
+
+def _matches_old(current, old_hashes):
+    if current is None or current == '' or current == []:
+        return True
+    return _hash_seed(current) in old_hashes
+
+def compute_migration_plan(db_data):
+    """Apply Round 5 enterprise content updates idempotently, returning audit records."""
+    import copy
+    updated = copy.deepcopy(db_data)
+    records = []
+    changed = False
+
+    def migrate_dict_key(container, section_key, field_key, old_key_name, target_value):
+        nonlocal changed
+        cur_val = container.get(field_key)
+        if cur_val == target_value:
+            records.append((old_key_name, '(seed)', target_value, 'already_current'))
+            return
+        if _matches_old(cur_val, OLD_SEED_HASHES.get(old_key_name, [])):
+            container[field_key] = copy.deepcopy(target_value)
+            changed = True
+            records.append((old_key_name, cur_val, target_value, 'updated'))
+        else:
+            records.append((old_key_name, cur_val, target_value, 'skipped_admin_edited'))
+
+    # 1. Scalar site / home / pageCopy keys
+    site_cur = updated.setdefault('site', {})
+    site_def = DEFAULTS['site']
+    for k in ('tagline', 'subtagline', 'address', 'mapUrl', 'hours', 'educationOfferings'):
+        migrate_dict_key(site_cur, 'site', k, f'site.{k}', site_def[k])
+    if 'hoursSchedule' not in site_cur or not site_cur.get('hoursSchedule'):
+        site_cur['hoursSchedule'] = copy.deepcopy(site_def['hoursSchedule'])
+        changed = True
+        records.append(('site.hoursSchedule', '', site_def['hoursSchedule'], 'updated'))
+    else:
+        records.append(('site.hoursSchedule', site_cur['hoursSchedule'], site_def['hoursSchedule'], 'already_current'))
+
+    home_cur = updated.setdefault('home', {})
+    for k in ('heading', 'intro'):
+        migrate_dict_key(home_cur, 'home', k, f'home.{k}', DEFAULTS['home'][k])
+
+    pc_cur = updated.setdefault('pageCopy', {})
+    for k in DEFAULTS['pageCopy']:
+        migrate_dict_key(pc_cur, 'pageCopy', k, f'pageCopy.{k}', DEFAULTS['pageCopy'][k])
+
+    # 2. Root lists (counters, contactFAQs)
+    for root_key in ('counters', 'contactFAQs'):
+        cur_val = updated.get(root_key)
+        tgt_val = DEFAULTS[root_key]
+        if cur_val == tgt_val:
+            records.append((root_key, '(seed)', tgt_val, 'already_current'))
+        elif _matches_old(cur_val, OLD_SEED_HASHES.get(root_key, [])):
+            updated[root_key] = copy.deepcopy(tgt_val)
+            changed = True
+            records.append((root_key, cur_val, tgt_val, 'updated'))
+        else:
+            records.append((root_key, cur_val, tgt_val, 'skipped_admin_edited'))
+
+    # 3. General narrative items if untouched from prior baseline
+    for faq_new in DEFAULTS.get('faqs', []):
+        if 'Academic MoUs' in faq_new.get('a', ''):
+            for faq in updated.get('faqs', []):
+                if faq.get('q') == faq_new.get('q'):
+                    if faq.get('a') == faq_new.get('a'):
+                        records.append(('faqs[5].a', '(seed)', faq_new['a'], 'already_current'))
+                    elif 'faculty development programmes' in (faq.get('a') or '').lower():
+                        old_a = faq.get('a')
+                        faq['a'] = faq_new['a']
+                        changed = True
+                        records.append(('faqs[5].a', old_a, faq_new['a'], 'updated'))
+                    else:
+                        records.append(('faqs[5].a', faq.get('a'), faq_new['a'], 'skipped_admin_edited'))
+
+    for tl_new in DEFAULTS.get('timeline', []):
+        for tl in updated.get('timeline', []):
+            if tl.get('year') == tl_new.get('year') and tl.get('year') in ('Partnership', 'Present'):
+                if tl == tl_new:
+                    records.append((f'timeline[{tl["year"]}]', '(seed)', tl_new['event'], 'already_current'))
+                elif 'Academic Programs' in tl.get('event', '') or 'mentor critique' in tl.get('detail', '').lower():
+                    old_ev = f"{tl.get('event')} | {tl.get('detail')}"
+                    tl['event'] = tl_new['event']
+                    tl['detail'] = tl_new['detail']
+                    changed = True
+                    records.append((f'timeline[{tl["year"]}]', old_ev, f"{tl_new['event']} | {tl_new['detail']}", 'updated'))
+                else:
+                    records.append((f'timeline[{tl["year"]}]', tl.get('event'), tl_new['event'], 'skipped_admin_edited'))
+
+    if isinstance(updated.get('story'), list) and len(updated['story']) >= 3 and len(DEFAULTS.get('story', [])) >= 3:
+        if updated['story'][2] == DEFAULTS['story'][2]:
+            records.append(('story[2]', '(seed)', DEFAULTS['story'][2], 'already_current'))
+        elif 'academic collaborations' in updated['story'][2].lower():
+            old_s = updated['story'][2]
+            updated['story'][2] = DEFAULTS['story'][2]
+            changed = True
+            records.append(('story[2]', old_s, DEFAULTS['story'][2], 'updated'))
+        else:
+            records.append(('story[2]', updated['story'][2], DEFAULTS['story'][2], 'skipped_admin_edited'))
+
+    for w_new in DEFAULTS.get('whyUsPoints', []):
+        if w_new.get('id') == 'career-support':
+            for w in updated.get('whyUsPoints', []):
+                if w.get('id') == 'career-support':
+                    if w.get('desc') == w_new.get('desc'):
+                        records.append(('whyUsPoints.career-support.desc', '(seed)', w_new['desc'], 'already_current'))
+                    elif 'placement drive' in (w.get('desc') or '').lower():
+                        old_w = w.get('desc')
+                        w['desc'] = w_new['desc']
+                        changed = True
+                        records.append(('whyUsPoints.career-support.desc', old_w, w_new['desc'], 'updated'))
+                    else:
+                        records.append(('whyUsPoints.career-support.desc', w.get('desc'), w_new['desc'], 'skipped_admin_edited'))
+
+    # 4. Courses (all 12): shortDesc, outcomes, 5-stage syllabus
+    def_courses = {c['id']: c for c in DEFAULTS.get('courses', [])}
+    for crs in updated.get('courses', []):
+        cid = crs.get('id')
+        if cid not in def_courses:
+            continue
+        dc = def_courses[cid]
+        old_h = OLD_COURSE_HASHES.get(cid, {})
+        if crs.get('shortDesc') == dc['shortDesc']:
+            records.append((f'courses.{cid}.shortDesc', '(seed)', dc['shortDesc'], 'already_current'))
+        elif _matches_old(crs.get('shortDesc'), [old_h.get('shortDesc', '')]):
+            old_v = crs.get('shortDesc')
+            crs['shortDesc'] = dc['shortDesc']
+            changed = True
+            records.append((f'courses.{cid}.shortDesc', old_v, dc['shortDesc'], 'updated'))
+        else:
+            records.append((f'courses.{cid}.shortDesc', crs.get('shortDesc'), dc['shortDesc'], 'skipped_admin_edited'))
+
+        if crs.get('outcomes') == dc['outcomes']:
+            records.append((f'courses.{cid}.outcomes', '(seed)', dc['outcomes'], 'already_current'))
+        elif _matches_old(crs.get('outcomes'), [old_h.get('outcomes', '')]):
+            old_v = crs.get('outcomes')
+            crs['outcomes'] = copy.deepcopy(dc['outcomes'])
+            changed = True
+            records.append((f'courses.{cid}.outcomes', old_v, dc['outcomes'], 'updated'))
+        else:
+            records.append((f'courses.{cid}.outcomes', crs.get('outcomes'), dc['outcomes'], 'skipped_admin_edited'))
+
+        cur_syl = crs.get('syllabus') or []
+        has_stages = all(isinstance(s, dict) and s.get('stage', '').startswith(tuple(f'{i}.' for i in range(1, 6))) for s in cur_syl) and len(cur_syl) == 5
+        if cur_syl == dc['syllabus']:
+            records.append((f'courses.{cid}.syllabus', '(seed)', '5-stage syllabus', 'already_current'))
+        elif not has_stages:
+            old_len = f"{len(cur_syl)} modules (un-staged)"
+            crs['syllabus'] = copy.deepcopy(dc['syllabus'])
+            changed = True
+            records.append((f'courses.{cid}.syllabus', old_len, '5-stage syllabus', 'updated'))
+        else:
+            records.append((f'courses.{cid}.syllabus', 'Custom 5-stage syllabus', '5-stage syllabus', 'skipped_admin_edited'))
+
+    # 5. Services (all 10): title, shortDesc, outcomes, 5-stage syllabus
+    def_services = {s['id']: s for s in DEFAULTS.get('services', [])}
+    for srv in updated.get('services', []):
+        sid = srv.get('id')
+        if sid not in def_services:
+            continue
+        ds = def_services[sid]
+        old_h = OLD_SERVICE_HASHES.get(sid, {})
+        if srv.get('title') == ds['title']:
+            records.append((f'services.{sid}.title', '(seed)', ds['title'], 'already_current'))
+        elif _matches_old(srv.get('title'), [old_h.get('title', '')]):
+            old_v = srv.get('title')
+            srv['title'] = ds['title']
+            changed = True
+            records.append((f'services.{sid}.title', old_v, ds['title'], 'updated'))
+        else:
+            records.append((f'services.{sid}.title', srv.get('title'), ds['title'], 'skipped_admin_edited'))
+
+        if srv.get('shortDesc') == ds['shortDesc']:
+            records.append((f'services.{sid}.shortDesc', '(seed)', ds['shortDesc'], 'already_current'))
+        elif _matches_old(srv.get('shortDesc'), [old_h.get('shortDesc', '')]):
+            old_v = srv.get('shortDesc')
+            srv['shortDesc'] = ds['shortDesc']
+            changed = True
+            records.append((f'services.{sid}.shortDesc', old_v, ds['shortDesc'], 'updated'))
+        else:
+            records.append((f'services.{sid}.shortDesc', srv.get('shortDesc'), ds['shortDesc'], 'skipped_admin_edited'))
+
+        for fld in ('outcomes', 'syllabus'):
+            if srv.get(fld) == ds[fld]:
+                records.append((f'services.{sid}.{fld}', '(seed)', f'{len(ds[fld])} items', 'already_current'))
+            elif not srv.get(fld):
+                srv[fld] = copy.deepcopy(ds[fld])
+                changed = True
+                records.append((f'services.{sid}.{fld}', '(missing)', f'{len(ds[fld])} items', 'updated'))
+            else:
+                records.append((f'services.{sid}.{fld}', '(custom)', f'{len(ds[fld])} items', 'skipped_admin_edited'))
+
+    return updated, records, changed
+
+def run_content_migrations(db):
+    """Run idempotent content migrations once on startup or DB connection."""
+    already = db.execute('SELECT 1 FROM content_migrations WHERE name=?', (MIGRATION_NAME_R5,)).fetchone()
+    if already:
+        return []
+    row = db.execute('SELECT version, data FROM content WHERE id=1').fetchone()
+    if not row:
+        return []
+    db_data = json.loads(row['data'])
+    migrated_data, records, changed = compute_migration_plan(db_data)
+    now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
+    if changed:
+        db.execute(
+            'UPDATE content SET data=?, version=version+1 WHERE id=1',
+            (json.dumps(migrated_data, ensure_ascii=False),)
+        )
+        updated_cnt = sum(1 for r in records if r[3] == 'updated')
+        skipped_cnt = sum(1 for r in records if r[3] == 'skipped_admin_edited')
+        log_activity(db, 'system', 'system', 'migration', 'content', MIGRATION_NAME_R5, f'Updated {updated_cnt} fields, skipped {skipped_cnt}')
+    db.execute(
+        'INSERT INTO content_migrations (name, applied_at) VALUES (?, ?)',
+        (MIGRATION_NAME_R5, now_iso)
+    )
+    db.commit()
+    return records
 
 def log_activity(db, actor, role, action, entity_type, entity_id='', detail=''):
     db.execute(
@@ -310,39 +594,51 @@ def get_current_content(db):
 
 def get_seo_metadata(path, content_data):
     site_info = content_data.get('site', {})
+    page_copy = content_data.get('pageCopy', {})
+    home_info = content_data.get('home', {})
     site_name = site_info.get('name', 'Inovate Institute of Technology')
     site_url = 'https://www.inovatesolutiontechnology.in'
-    
-    title = f"{site_name} | Software Development, Engineering & Tech Training"
-    description = (
-        "Practical engineering training and career tracks by Inovate Solution Technology, Madurai. "
-        "Learn on real software products with mentorship, code sprints and placement preparation."
+
+    title = f"{site_name} | {home_info.get('heading', 'Engineering Excellence. Built for Production.')}"
+    description = home_info.get(
+        'intro',
+        site_info.get('tagline', 'Production-Grade Engineering Education & Enterprise Talent Enablement.')
     )
     og_type = "website"
 
     if path == '/about':
-        title = f"About Us | {site_name} Madurai"
-        description = "Learn about the mission, engineering philosophy, facilities and mentors behind Inovate Institute of Technology."
+        title = f"{page_copy.get('aboutTitle', 'About Inovate Institute of Technology')} | {site_name}"
+        description = site_info.get(
+            'subtagline',
+            "Developing industry-ready software engineers through live product architecture, code reviews, and structured technical mentorship."
+        )
     elif path == '/courses':
-        title = f"Courses & Engineering Tracks | {site_name}"
-        description = "Browse modular courses in Full Stack Web, Python, Cloud DevOps, AI/Data and Mobile Development."
+        title = f"{page_copy.get('coursesTitle', 'Technical Curriculum & Specializations')} | {site_name}"
+        description = page_copy.get(
+            'coursesIntro',
+            "Evaluate our modular engineering tracks, core technology stacks, and week-by-week competency milestones."
+        )
     elif path.startswith('/courses/'):
         slug = path.split('/')[-1]
         course = next((c for c in content_data.get('courses', []) if c.get('id') == slug), None)
         if course:
-            title = f"{course.get('title')} | Course Syllabus | {site_name}"
-            description = course.get('shortDescription', course.get('subtitle', description))
+            title = f"{course.get('title')} | {site_name}"
+            description = course.get('shortDesc', course.get('subtitle', description))
             og_type = "article"
     elif path.startswith('/programs/'):
         slug = path.split('/')[-1]
         program = next((p for p in content_data.get('programs', []) if p.get('id') == slug), None)
         if program:
-            title = f"{program.get('title')} | Career Roadmap | {site_name}"
-            description = program.get('shortDescription', program.get('subtitle', description))
+            title = f"{program.get('title')} | {page_copy.get('programsTitle', 'Structured Career & Placement Tracks')} | {site_name}"
+            description = program.get('description', program.get('subtitle', page_copy.get('programsIntro', description)))
             og_type = "article"
     elif path == '/services':
-        title = f"Education Offerings & Services | {site_name}"
-        description = "Explore practical education services: Internships, Technical Training, Workshops, Subject Takeover, Student Projects, and College Collaborations."
+        title = f"Education Services & Offerings | {site_name}"
+        description = (
+            "Explore institutional and industry engineering services: Industry-Integrated Internship Programs, "
+            "Technical Training, Executive & Campus Technical Bootcamps, Industry-Led Academic Delivery (Credit-Aligned), "
+            "Sponsored Production Capstone Engineering, and Academic MoUs & Institutional Partnerships."
+        )
     elif path.startswith('/services/'):
         slug = path.split('/')[-1]
         service = next((s for s in content_data.get('services', []) if s.get('id') == slug), None)
@@ -352,13 +648,19 @@ def get_seo_metadata(path, content_data):
             og_type = "article"
     elif path == '/faq':
         title = f"Frequently Asked Questions | {site_name}"
-        description = "Find answers to common questions about courses, admissions, internships, learning modes, fees, and campus visits."
+        description = "Find answers to common questions about engineering tracks, admissions SLA, campus visits, corporate pricing, and certificate verification."
     elif path == '/why-ist':
-        title = f"Why Choose IST Academy | {site_name}"
-        description = "Learn why students and colleges choose Inovate Institute of Technology for project-first engineering education."
+        title = f"{page_copy.get('whyTitle', 'The IST Engineering Advantage')} | {site_name}"
+        description = site_info.get(
+            'tagline',
+            "Production-Grade Engineering Education & Enterprise Talent Enablement."
+        )
     elif path == '/contact':
-        title = f"Contact Admissions & Campus Visit | {site_name}"
-        description = "Visit our campus at MK Complex, K.Pudur, Madurai or speak with our admissions advisors."
+        title = f"{page_copy.get('contactTitle', 'Admissions & Institutional Partnerships')} | {site_name}"
+        description = page_copy.get(
+            'contactIntro',
+            "Connect with our program advisors for cohort schedules, corporate training, or academic MoU inquiries."
+        )
     elif path == '/verify-certificate':
         title = f"Certificate Verification | {site_name}"
         description = "Verify certificates issued by Inovate Solution Technology for course completion and internships."
@@ -384,7 +686,7 @@ def get_seo_metadata(path, content_data):
                 "description": description,
                 "address": {
                     "@type": "PostalAddress",
-                    "streetAddress": site_info.get("address", "MK Complex, 2nd Floor, Chennai Hot Puffs upstairs, K.Pudur"),
+                    "streetAddress": site_info.get("address", "MK Complex, 2nd Floor, K.Pudur, Madurai, Tamil Nadu 625007, India"),
                     "addressLocality": "Madurai",
                     "addressRegion": "Tamil Nadu",
                     "postalCode": "625007",
@@ -1078,14 +1380,11 @@ def get_authenticated_session(env, db):
     }
 
 def dev_no_cache_headers(headers):
-    if os.environ.get('INSTITUTE_ENV', 'development') != 'production':
-        headers.extend([
-            ('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0'),
-            ('Pragma', 'no-cache'),
-            ('Expires', '0')
-        ])
-    else:
-        headers.append(('Cache-Control', 'no-cache, must-revalidate'))
+    headers.extend([
+        ('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0'),
+        ('Pragma', 'no-cache'),
+        ('Expires', '0')
+    ])
 
 def application(env, start_response):
     path = env.get('PATH_INFO', '/')
@@ -1265,6 +1564,9 @@ def application(env, start_response):
                 mime += '; charset=utf-8'
 
             payload = target_file.read_bytes()
+            if target_file.suffix.lower() == '.js':
+                build_id_bytes = get_build_id().encode('ascii')
+                payload = re.sub(rb'(\.(?:js|css))\?v=[A-Za-z0-9_.-]+', rb'\1?v=' + build_id_bytes, payload)
             
             # Gzip compression for text assets if requested
             accept_encoding = env.get('HTTP_ACCEPT_ENCODING', '')
@@ -1325,6 +1627,14 @@ if __name__ == '__main__':
 
     # Validate admin password configuration and show terminal instructions if missing or short
     validate_admin_password_config(verbose=True)
+
+    # Ensure idempotent DB content migrations run automatically on server start
+    with closing(get_db()) as startup_db:
+        mig_recs = run_content_migrations(startup_db)
+        if mig_recs:
+            upd = sum(1 for r in mig_recs if r[3] == 'updated')
+            skip = sum(1 for r in mig_recs if r[3] == 'skipped_admin_edited')
+            print(f"[MIGRATION] Applied {MIGRATION_NAME_R5}: {upd} updated, {skip} skipped (admin customized).")
 
     with make_server('0.0.0.0', port, application) as server:
         print(f"Inovate Institute running on http://127.0.0.1:{port}")
